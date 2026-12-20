@@ -130,3 +130,43 @@ function onMotion(e){
   if(g > (Number(document.getElementById('gSens').value) || 18)){
     coolDown = true; document.getElementById('hudSensor').innerText = '🚨 衝撃検知！5秒後に自動送信します...';
     setTimeout(function(){ triggerAutoSave('Gセンサー衝撃自動検知'); }, 5000);
+        setTimeout(function(){ coolDown = false; if(isRec) document.getElementById('hudSensor').innerText = '🛡️ Gセンサー監視中'; }, 35000);
+  }
+}
+function triggerAutoSave(reason){
+  var u = document.getElementById('drUser').value || 'ドラレコ会員', ct = document.getElementById('drContact').value || 'guest';
+  document.getElementById('drMsg').innerText = '📡 ' + reason + ' → 自動送信中...';
+  var blob = new Blob(chunks, { type: 'video/webm' }), r = new FileReader();
+  r.onload = function(e){ postApi({ action: 'submit', postType: '🚨 ドラレコ自動検知送信', userName: u, contact: ct, area: 'GPS自動記録', genre: 'ドラレコ・ヒヤリハット・交通', memo: reason, gps: curGps, fileName: 'auto.webm', fileData: e.target.result }, function(res){ document.getElementById('drMsg').innerText = '✅ 自動送信完了！(ID:' + res.id + ') +' + res.earn + 'pt獲得'; }); };
+  r.readAsDataURL(blob);
+}
+function getGPS(){ navigator.geolocation.getCurrentPosition(function(p){ document.getElementById('gps').value = p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5); }); }
+function send(){
+  var f = document.getElementById('vFile').files[0], u = document.getElementById('userName').value, ct = document.getElementById('contact').value;
+  if(!u || !ct || !document.getElementById('c1').checked || !document.getElementById('c2').checked){ alert('必須項目と同意チェックを入れてください'); return; }
+  var btn = document.getElementById('sBtn'); btn.disabled = true; btn.innerText = '送信中...';
+  var p = { action: 'submit', postType: document.getElementById('postType').value, userName: u, contact: ct, area: document.getElementById('area').value, genre: document.getElementById('genre').value, memo: document.getElementById('memo').value, gps: document.getElementById('gps').value||'未取得', fileName: f?f.name:'', fileData: '' };
+  if(f && f.size <= 40*1024*1024){ var r = new FileReader(); r.onload = function(e){ p.fileData = e.target.result; callApi(p); }; r.readAsDataURL(f); } else { callApi(p); }
+}
+function callApi(p){
+  postApi(p, function(res){
+    var rb = document.getElementById('resBox'); rb.style.display = 'block'; rb.innerHTML = '<b>🎉 投稿完了！(ID: '+res.id+')</b><br>獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b>';
+    document.getElementById('qContact').value = p.contact; document.getElementById('sBtn').disabled = false; document.getElementById('sBtn').innerText = '🚀 続けて投稿する';
+  });
+}
+function loadMyPage(){
+  var c = document.getElementById('qContact').value; if(!c){ alert('連絡先を入力してください'); return; }
+  postApi({ action: 'mypage', contact: c }, function(r){
+    if(!r.found){ alert('まだ投稿履歴がありません'); return; }
+    document.getElementById('myDash').style.display = 'block'; var u = r.user;
+    document.getElementById('mName').innerText = u.name + ' 様'; document.getElementById('mRank').innerText = '🏅 ' + u.rank + '会員';
+    document.getElementById('mPts').innerText = u.pts + ' pt'; document.getElementById('mRoy').innerText = '¥' + u.roy.toLocaleString();
+    var html = ''; r.videos.forEach(function(v){ html += '<div class="v-item"><div><b>'+v.genre+'</b><br><span style="color:#64748b;">'+v.date+'</span></div><span style="background:#e2e8f0;padding:2px 6px;border-radius:6px;font-weight:bold;">'+v.status+'</span></div>'; });
+    document.getElementById('vList').innerHTML = html;
+  });
+}
+function doExchange(){ postApi({ action: 'exchange', contact: document.getElementById('qContact').value, method: document.getElementById('exMethod').value }, function(res){ alert(res.msg); if(res.ok) loadMyPage(); }); }
+</script>
+</body>
+</html>
+
