@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoCash ドラレコ＆スクープ</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #0f172a; color: #1e293b; margin: 0; padding: 10px; }
+  .app { max-width: 460px; margin: 0 auto; background: #f8fafc; border-radius: 20px; overflow: hidden; }
+  .top { background: #0f172a; color: #fff; padding: 12px; text-align: center; }
+  .top h1 { margin: 0; font-size: 18px; }
+  .top p { margin: 2px 0 0; font-size: 10.5px; color: #93c5fd; }
+  .tabs { display: flex; background: #e2e8f0; }
+  .tab { flex: 1; padding: 11px 4px; font-weight: bold; font-size: 11.5px; border: none; background: transparent; color: #475569; cursor: pointer; }
+  .tab.active { background: #f8fafc; color: #1d4ed8; border-top: 3px solid #1d4ed8; }
+  .box { padding: 14px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin: 8px 0 4px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+  .btn-g { width: 100%; background: #059669; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: bold; margin-top: 8px; cursor: pointer; }
+  .btn-r { width: 100%; background: #dc2626; color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+  .cam-wrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; height: 210px; margin-top: 8px; }
+  video { width: 100%; height: 100%; object-fit: cover; }
+  .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; color: #fff; font-size: 11px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+  .hud-btm { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #34d399; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: bold; }
+  .rec-dot { background: #dc2626; padding: 2px 8px; border-radius: 10px; }
+  .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .rank-badge { background: #f59e0b; color: #0f172a; font-weight: bold; padding: 3px 10px; border-radius: 12px; font-size: 11px; }
+  .grid2 { display: flex; gap: 8px; margin-top: 8px; }
+  .stat { flex: 1; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px; text-align: center; }
+  .stat b { font-size: 17px; color: #1d4ed8; display: block; }
+  .v-item { border-bottom: 1px solid #e2e8f0; padding: 7px 0; font-size: 11.5px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>VideoCash ドラレコ＆スクープ</h1><p>衝撃・イベント自動検知送信 ＋ TV採用で一生印税</p></div>
+  <div class="tabs">
+    <button class="tab active" onclick="sw(0)">🚗 自動検知ドラレコ</button>
+    <button class="tab" onclick="sw(1)">📹 動画ファイル投稿</button>
+    <button class="tab" onclick="sw(2)">👤 マイページ</button>
+  </div>
+  <div id="p0" class="box">
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <input type="text" id="drUser" placeholder="ニックネーム" style="flex:1;padding:7px;font-size:12px;">
+      <input type="text" id="drContact" placeholder="連絡先(メール/LINE)" style="flex:1;padding:7px;font-size:12px;">
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:bold;">
+      <span>衝撃感度:</span>
+      <select id="gSens" style="flex:1;padding:5px;font-size:12px;">
+        <option value="18">標準（急ブレーキ・段差で自動送信）</option>
+        <option value="13">高感度（テスト用：軽く振ると自動送信）</option>
+        <option value="26">低感度（強い衝撃・事故時のみ自動送信）</option>
+      </select>
+    </div>
+    <div class="cam-wrap">
+      <video id="preview" autoplay playsinline muted></video>
+      <div class="hud"><span id="recStatus" class="rec-dot">待機中</span><span id="hudGps">GPS待機中</span></div>
+      <div id="hudSensor" class="hud-btm">🛡️ Gセンサー 監視待機中</div>
+    </div>
+    <button id="drStartBtn" class="btn-r" onclick="toggleDashcam()">🔴 ドラレコ録画スタート（自動検知ON）</button>
+    <button id="drSaveBtn" class="btn-g" style="display:none;background:#d97706;" onclick="triggerAutoSave('手動ワンタップ送信')">⚡ 手動で今すぐ送信</button>
+    <div id="drMsg" style="font-size:12px;color:#059669;font-weight:bold;margin-top:8px;text-align:center;"></div>
+  </div>
+  <div id="p1" class="box" style="display:none;">
+    <label>コース選択</label>
+    <select id="postType"><option value="🚗 ドラレコ毎日ポイ活">🚗 ドラレコ毎日ポイ活（毎日＋10pt＆発掘時3,000pt）</option><option value="📱 一発スクープ投稿">📱 一発スクープ投稿（TV採用で2年5割/以降一生3割）</option></select>
+    <label>動画ファイル選択</label><input type="file" id="vFile" accept="video/*">
+    <label>ニックネーム</label><input type="text" id="userName" placeholder="例：小山ドライバー">
+    <label>連絡先</label><input type="text" id="contact" placeholder="例：example@gmail.com">
+    <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
+    <label>ジャンル</label><select id="genre"><option>ドラレコ・ヒヤリハット・交通</option><option>衝撃・ハプニング・珍事</option><option>災害・冠水・道路異常</option></select>
+    <label>状況メモ</label><textarea id="memo" rows="2"></textarea>
+    <label>GPS位置証明</label><input type="text" id="gps" readonly><button type="button" class="btn-g" onclick="getGPS()">📍 現在地GPSを取得</button>
+    <div style="font-size:11px;color:#dc2626;font-weight:bold;margin-top:8px;">
+      <label><input type="checkbox" id="c1" style="width:auto;"> 自ら撮影した動画です</label>
+      <label><input type="checkbox" id="c2" style="width:auto;"> 重複投稿禁止・報酬規約に同意します</label>
+    </div>
+    <button id="sBtn" class="btn-r" onclick="send()">🚀 動画を送信してポイント獲得！</button>
+    <div id="resBox" class="card" style="display:none;background:#ecfdf5;border-color:#059669;text-align:center;"></div>
+  </div>
+  <div id="p2" class="box" style="display:none;">
+    <label>登録した連絡先</label><input type="text" id="qContact" placeholder="投稿時と同じ連絡先を入力">
+    <button class="btn-g" onclick="loadMyPage()">🔓 マイページを開く</button>
+    <div id="myDash" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;"><b id="mName"></b><span id="mRank" class="rank-badge"></span></div>
+        <div class="grid2"><div class="stat"><span>保有ポイント</span><b id="mPts">0 pt</b></div><div class="stat" style="background:#fffbeb;"><span>一生印税</span><b id="mRoy" style="color:#d97706;">¥0</b></div></div>
+        <div style="margin-top:10px;display:flex;gap:6px;">
+          <select id="exMethod" style="flex:1;padding:6px;font-size:12px;"><option>Amazonギフト券 3,000円分</option><option>銀行振込 3,000円</option></select>
+          <button onclick="doExchange()" style="background:#1d4ed8;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;">交換申請</button>
+        </div>
+      </div>
+      <div class="card"><b>📹 投稿履歴</b><div id="vList"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+var GAS_URL = "ここにURL";
+var stream=null, recorder=null, chunks=[], isRec=false, curGps='未取得', coolDown=false;
+window.onload = function(){
+  if(localStorage.getItem('vc_user')) document.getElementById('drUser').value = localStorage.getItem('vc_user');
+  if(localStorage.getItem('vc_contact')) document.getElementById('drContact').value = localStorage.getItem('vc_contact');
+};
+function postApi(data, cb){ fetch(GAS_URL, { method: 'POST', body: JSON.stringify(data) }).then(function(r){ return r.json(); }).then(cb).catch(function(e){ alert('通信エラー: ' + e); }); }
+function sw(n){ for(var i=0;i<3;i++){ document.getElementById('p'+i).style.display = i===n?'block':'none'; document.getElementsByClassName('tab')[i].className = i===n?'tab active':'tab'; } }
+function toggleDashcam(){
+  if(!isRec){
+    var u = document.getElementById('drUser').value, ct = document.getElementById('drContact').value;
+    if(!u || !ct){ alert('先にニックネームと連絡先を入力してください'); return; }
+    localStorage.setItem('vc_user', u); localStorage.setItem('vc_contact', ct);
+    if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){ DeviceMotionEvent.requestPermission().catch(function(){}); }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true }).then(function(s){
+      stream = s; document.getElementById('preview').srcObject = s; chunks = []; recorder = new MediaRecorder(s);
+      recorder.ondataavailable = function(e){ if(e.data.size>0) chunks.push(e.data); if(chunks.length > 6) chunks.shift(); };
+      recorder.start(5000); isRec = true;
+      document.getElementById('recStatus').innerText = '● REC 監視中'; document.getElementById('drStartBtn').innerText = '⏹ 録画停止';
+      document.getElementById('drSaveBtn').style.display = 'block'; document.getElementById('hudSensor').innerText = '🛡️ Gセンサー監視中（衝撃検知で自動送信）';
+      navigator.geolocation.watchPosition(function(p){ curGps = p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5); document.getElementById('hudGps').innerText = 'GPS: '+curGps; });
+      window.addEventListener('devicemotion', onMotion);
+    }).catch(function(err){ alert('カメラエラー: ' + err.message); });
+  } else {
+    window.removeEventListener('devicemotion', onMotion); if(recorder) recorder.stop(); if(stream) stream.getTracks().forEach(function(t){t.stop();});
+    isRec = false; document.getElementById('recStatus').innerText = '停止中'; document.getElementById('drStartBtn').innerText = '🔴 ドラレコ録画スタート（自動検知ON）'; document.getElementById('drSaveBtn').style.display = 'none';
+  }
+}
+function onMotion(e){
+  if(!isRec || coolDown) return;
+  var acc = e.accelerationIncludingGravity; if(!acc) return;
+  var g = Math.sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
+  if(g > (Number(document.getElementById('gSens').value) || 18)){
+    coolDown = true; document.getElementById('hudSensor').innerText = '🚨 衝撃検知！5秒後に自動送信します...';
+    setTimeout(function(){ triggerAutoSave('Gセンサー衝撃自動検知'); }, 5000);
