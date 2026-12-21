@@ -32,6 +32,16 @@
   .stat b { font-size: 17px; color: #1d4ed8; display: block; }
   .v-item { border-bottom: 1px solid #e2e8f0; padding: 7px 0; font-size: 11.5px; display: flex; justify-content: space-between; }
   #ecoOverlay { display: none; position: fixed; inset: 0; background: #000; color: #22c55e; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .app { max-width: 100%; border-radius: 10px; }
+    .top { padding: 5px; } .top h1 { font-size: 14px; } .top p { display: none; }
+    .tab { padding: 7px 2px; font-size: 11px; }
+    .dr-inputs { display: none; }
+    .dr-grid { display: flex; gap: 10px; align-items: stretch; }
+    .cam-wrap { width: 58%; height: 215px; margin-top: 0; }
+    .dr-controls { width: 42%; display: flex; flex-direction: column; justify-content: center; }
+    .dr-controls button { margin-top: 6px; padding: 12px 8px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
@@ -47,24 +57,30 @@
     <button class="tab" onclick="sw(2)">👤 マイページ</button>
   </div>
   <div id="p0" class="box">
-    <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">🔋 <b>運転中は充電ケーブル接続</b>＋下の<b>省エネ黒画面モード</b>推奨<br>💡 iPhoneは「設定＞Safari＞カメラ・マイク・位置情報」を<b>許可</b>で1タップ起動</div>
-    <input type="text" id="drUser" placeholder="ペンネーム（1回入力で全タブ自動記憶）" oninput="syncProfile('user',this.value)" style="margin-bottom:6px;">
-    <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
-    <select id="gSens" style="margin-bottom:6px;">
-      <option value="18">衝撃感度：標準（急ブレーキ・段差）</option>
-      <option value="13">衝撃感度：高感度（テスト用：軽く振る）</option>
-      <option value="26">衝撃感度：低感度（強い衝撃・事故時）</option>
-    </select>
-    <div class="cam-wrap">
-      <span id="camPlaceholder">📷 下の赤いボタンを押すとカメラが起動します</span>
-      <video id="preview" autoplay playsinline muted></video>
-      <div class="hud"><span id="recStatus" class="rec-dot">待機中</span><span id="hudGps">GPS待機中</span></div>
-      <div id="hudSensor" class="hud-btm">🛡️ 揺れ・音・映像 3重センサー待機中</div>
+    <div class="dr-inputs">
+      <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">📱 <b>横向き設置で広角撮影</b>（縦置きでも横16:9で録画されます）<br>🔋 <b>運転中は充電接続</b>＋<b>省エネ黒画面モード</b>推奨</div>
+      <input type="text" id="drUser" placeholder="ペンネーム（1回入力で全タブ自動記憶）" oninput="syncProfile('user',this.value)" style="margin-bottom:6px;">
+      <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
+      <select id="gSens" style="margin-bottom:6px;">
+        <option value="18">衝撃感度：標準（急ブレーキ・段差）</option>
+        <option value="13">衝撃感度：高感度（テスト用：軽く振る）</option>
+        <option value="26">衝撃感度：低感度（強い衝撃・事故時）</option>
+      </select>
     </div>
-    <button id="drStartBtn" class="btn-r" onclick="toggleDashcam()">🔴 ドラレコ録画スタート（フルHD・3重検知ON）</button>
-    <button id="drEcoBtn" class="btn-g" style="display:none;background:#1e293b;" onclick="setEco(true)">🌙 省エネ黒画面モードにする（イベント時のみ点灯）</button>
-    <button id="drSaveBtn" class="btn-g" style="display:none;background:#d97706;" onclick="fireTrigger('手動ワンタップ送信')">⚡ 目の前の他車事故・珍事を今すぐ送信</button>
-    <div id="drMsg" style="font-size:12px;color:#059669;font-weight:bold;margin-top:8px;text-align:center;"></div>
+    <div class="dr-grid">
+      <div class="cam-wrap">
+        <span id="camPlaceholder">📷 スタートを押すとカメラ起動（横16:9録画）</span>
+        <video id="preview" autoplay playsinline muted></video>
+        <div class="hud"><span id="recStatus" class="rec-dot">待機中</span><span id="hudGps">GPS待機中</span></div>
+        <div id="hudSensor" class="hud-btm">🛡️ 揺れ・音・映像 3重センサー待機中</div>
+      </div>
+      <div class="dr-controls">
+        <button id="drStartBtn" class="btn-r" onclick="toggleDashcam()">🔴 ドラレコ録画スタート（フルHD・3重検知）</button>
+        <button id="drEcoBtn" class="btn-g" style="display:none;background:#1e293b;" onclick="setEco(true)">🌙 省エネ黒画面モード（イベント時のみ点灯）</button>
+        <button id="drSaveBtn" class="btn-g" style="display:none;background:#d97706;" onclick="fireTrigger('手動ワンタップ送信')">⚡ 目の前の他車事故・珍事を今すぐ送信</button>
+        <div id="drMsg" style="font-size:11.5px;color:#059669;font-weight:bold;margin-top:6px;text-align:center;"></div>
+      </div>
+    </div>
   </div>
   <div id="p1" class="box" style="display:none;">
     <div style="font-size:11px;background:#fef3c7;color:#92400e;padding:7px 9px;border-radius:6px;margin-bottom:8px;">💰 すべての投稿で<b>毎日ポイント獲得</b>！さらにTV採用で<b>2年5割・以降一生3割の印税</b>を還元します</div>
@@ -113,7 +129,7 @@
 </div>
 <script>
 var GAS_URL = "https://script.google.com/macros/s/AKfycbyLEOYch0ma2mv4MiFRuSG7RWb5kRkEhp46hIha3Dz6VJ6mxzWgL4S6ueaCabJXecSl/exec";
-var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
+var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, drawTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
 
 function syncProfile(type, val){
   if(type === 'user'){ localStorage.setItem('vc_user', val); document.getElementById('drUser').value = val; document.getElementById('userName').value = val; }
@@ -145,17 +161,17 @@ function postApi(d, cb){ fetch(GAS_URL, { method:'POST', body:JSON.stringify(d) 
 function sw(n){ for(var i=0;i<3;i++){ document.getElementById('p'+i).style.display=i===n?'block':'none'; document.getElementsByClassName('tab')[i].className=i===n?'tab active':'tab'; } }
 function setEco(on){ document.getElementById('ecoOverlay').style.display = on ? 'flex' : 'none'; }
 
-function startRecLoop(){
-  if(!stream || !isRec) return;
+function startRecLoop(recStream){
+  if(!recStream || !isRec) return;
   var chunks = [];
   if(typeof MediaRecorder.isTypeSupported==='function' && !MediaRecorder.isTypeSupported('video/mp4')){ mime='video/webm'; ext='webm'; }
-  recorder = new MediaRecorder(stream, { mimeType: mime });
+  recorder = new MediaRecorder(recStream, { mimeType: mime, videoBitsPerSecond: 6000000 });
   recorder.ondataavailable = function(e){
     if(e.data && e.data.size>0){ chunks.push(e.data); var max = pendingReason ? 16 : 10; while(chunks.length > max) chunks.shift(); }
   };
   recorder.onstop = function(){
     if(pendingReason){ var r = pendingReason; pendingReason = ''; uploadVideo(r, new Blob(chunks, { type: mime })); }
-    if(isRec) startRecLoop();
+    if(isRec) startRecLoop(recStream);
   };
   recorder.start(2000);
 }
@@ -166,8 +182,25 @@ function startCameraAndRec(){
   if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function') DeviceMotionEvent.requestPermission().catch(function(){});
   navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ideal:1920}, height:{ideal:1080} }, audio:true }).then(function(s){
     stream = s; var vid = document.getElementById('preview'); vid.srcObject = s; vid.style.display = 'block'; document.getElementById('camPlaceholder').style.display = 'none';
-    isRec = true; startRecLoop();
-    document.getElementById('recStatus').innerText = '● REC フルHD監視中'; document.getElementById('drStartBtn').innerText = '⏹ 録画停止';
+    isRec = true;
+    // 縦置きでも横向きでも常に16:9フルHD(1920x1080)の横動画マスターを生成する仮想キャンバス
+    var recCvs = document.createElement('canvas'); recCvs.width = 1920; recCvs.height = 1080;
+    var rCtx = recCvs.getContext('2d');
+    drawTimer = setInterval(function(){
+      if(vid.readyState === 4){
+        var vw = vid.videoWidth, vh = vid.videoHeight;
+        var targetRatio = 16 / 9, srcRatio = vw / vh;
+        var sx = 0, sy = 0, sw = vw, sh = vh;
+        if(srcRatio < targetRatio){ sh = vw / targetRatio; sy = (vh - sh) / 2; }
+        else { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+        rCtx.drawImage(vid, sx, sy, sw, sh, 0, 0, 1920, 1080);
+      }
+    }, 33);
+    var outStream = recCvs.captureStream(30);
+    if(s.getAudioTracks().length > 0) outStream.addTrack(s.getAudioTracks()[0]);
+    startRecLoop(outStream);
+
+    document.getElementById('recStatus').innerText = '● REC 横16:9フルHD監視中'; document.getElementById('drStartBtn').innerText = '⏹ 録画停止';
     document.getElementById('drEcoBtn').style.display = 'block'; document.getElementById('drSaveBtn').style.display = 'block';
     document.getElementById('hudSensor').innerText = '🛡️ 揺れ・音・映像 3重センサー監視中';
     navigator.geolocation.watchPosition(function(p){
@@ -180,10 +213,10 @@ function startCameraAndRec(){
 }
 
 function stopCameraOnly(){
-  isRec = false; pendingReason = ''; clearTimeout(sendTimer); setEco(false); window.removeEventListener('devicemotion', onMotion); clearInterval(timer);
+  isRec = false; pendingReason = ''; clearTimeout(sendTimer); clearInterval(drawTimer); setEco(false); window.removeEventListener('devicemotion', onMotion); clearInterval(timer);
   if(recorder && recorder.state!=='inactive') recorder.stop(); if(stream) stream.getTracks().forEach(function(t){t.stop();});
   document.getElementById('preview').style.display = 'none'; document.getElementById('camPlaceholder').style.display = 'inline';
-  document.getElementById('recStatus').innerText = '停止中'; document.getElementById('drStartBtn').innerText = '🔴 ドラレコ録画スタート（フルHD・3重検知ON）';
+  document.getElementById('recStatus').innerText = '停止中'; document.getElementById('drStartBtn').innerText = '🔴 ドラレコ録画スタート（フルHD・3重検知）';
   document.getElementById('drEcoBtn').style.display = 'none'; document.getElementById('drSaveBtn').style.display = 'none';
 }
 
@@ -230,7 +263,7 @@ function startTripleSensor(s, vid){
 
 function uploadVideo(reason, blob){
   var u = document.getElementById('drUser').value || 'ゲストドライバー', ct = document.getElementById('drContact').value || localStorage.getItem('vc_contact') || 'guest';
-  document.getElementById('drMsg').innerText = '📡 ' + reason + ' → フルHD正規MP4（計30秒）を送信中...';
+  document.getElementById('drMsg').innerText = '📡 ' + reason + ' → 横16:9フルHD正規MP4（計30秒）を送信中...';
   var r = new FileReader();
   r.onload = function(e){ postApi({ action:'submit', postType:'🚨 3重自動検知送信', userName:u, contact:ct, area:'GPS自動記録', genre:'自動検知ドラレコ', memo:reason + ' (' + curSpeedKmh + 'km/h)', gps:curGps, fileName:'dashcam.'+ext, fileData:e.target.result }, function(res){ document.getElementById('drMsg').innerText = '✅ 送信完了！(ID:'+res.id+') +'+res.earn+'pt獲得'; }); };
   r.readAsDataURL(blob);
@@ -247,9 +280,3 @@ function send(){
 }
 function callApi(p){ postApi(p, function(res){ var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b>🎉 投稿完了！(ID:'+res.id+')</b><br>獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b>'; document.getElementById('sBtn').disabled=false; document.getElementById('sBtn').innerText='🚀 続けて投稿する'; }); }
 function loadMyPage(){
-  var c = document.getElementById('qContact').value; if(!c){ alert('連絡先を入力してください'); return; }
-  postApi({ action:'mypage', contact:c }, function(r){
-    if(!r.found){ alert('まだ投稿履歴がありません'); return; }
-    document.getElementById('myDash').style.display='block'; var u = r.user;
-    document.getElementById('mName').innerText=u.name+' 様'; document.getElementById('mRank').innerText='🏅 '+u.rank+'会員'; document.getElementById('mPts').innerText=u.pts+' pt'; document.getElementById('mRoy').innerText='¥'+u.roy.toLocaleString();
-    if(u.realName!=='未登録') document.getElementById('pRealName').value=u.realName; if(u.birthAge!=='未登録') document.getElementById('pBirthAge').value=u.birthAge; if(u.fullAddr!=='未登録') document.getElementById('pFullAddr').value=u.fullAddr; if(u.bankInfo!=='未登録') document.getElementById('pBankInfo').value=u.bankInfo;
