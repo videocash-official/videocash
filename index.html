@@ -280,3 +280,19 @@ function send(){
 }
 function callApi(p){ postApi(p, function(res){ var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b>🎉 投稿完了！(ID:'+res.id+')</b><br>獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b>'; document.getElementById('sBtn').disabled=false; document.getElementById('sBtn').innerText='🚀 続けて投稿する'; }); }
 function loadMyPage(){
+  var c = document.getElementById('qContact').value; if(!c){ alert('連絡先を入力してください'); return; }
+  postApi({ action:'mypage', contact:c }, function(r){
+    if(!r.found){ alert('まだ投稿履歴がありません'); return; }
+    document.getElementById('myDash').style.display='block'; var u = r.user;
+    document.getElementById('mName').innerText=u.name+' 様'; document.getElementById('mRank').innerText='🏅 '+u.rank+'会員'; document.getElementById('mPts').innerText=u.pts+' pt'; document.getElementById('mRoy').innerText='¥'+u.roy.toLocaleString();
+    if(u.realName!=='未登録') document.getElementById('pRealName').value=u.realName; if(u.birthAge!=='未登録') document.getElementById('pBirthAge').value=u.birthAge; if(u.fullAddr!=='未登録') document.getElementById('pFullAddr').value=u.fullAddr; if(u.bankInfo!=='未登録') document.getElementById('pBankInfo').value=u.bankInfo;
+    var html=''; r.videos.forEach(function(v){ html+='<div class="v-item"><div><b>'+v.genre+'</b><br><span style="color:#64748b;">'+v.date+'</span></div><span style="background:#e2e8f0;padding:2px 6px;border-radius:6px;font-weight:bold;">'+v.status+'</span></div>'; });
+    document.getElementById('vList').innerHTML=html;
+  });
+}
+function saveProfile(){ var c = document.getElementById('qContact').value; if(!c) return; postApi({ action:'profile', contact:c, realName:document.getElementById('pRealName').value, birthAge:document.getElementById('pBirthAge').value, fullAddr:document.getElementById('pFullAddr').value, bankInfo:document.getElementById('pBankInfo').value }, function(res){ alert(res.msg); }); }
+function doExchange(){ postApi({ action:'exchange', contact:document.getElementById('qContact').value, method:document.getElementById('exMethod').value }, function(res){ alert(res.msg); if(res.ok) loadMyPage(); }); }
+</script>
+</body>
+</html>
+
