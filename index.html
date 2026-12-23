@@ -131,21 +131,26 @@
         <div style="font-size:10.5px;color:#64748b;margin-top:6px;">※交換申請は <b>5,000pt以上</b> から可能です（銀行振込手数料は受取人様負担となります）</div>
         <div style="margin-top:8px;display:flex;gap:6px;">
           <select id="exMethod" style="flex:1;padding:6px;font-size:13px;"><option>銀行振込 5,000円〜</option><option>Amazonギフト券 5,000円分〜</option></select>
-          <button onclick="doExchange()" style="background:#1d4ed8;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:13px;">交換申請</button>
+          <button onclick="openExchangeBox()" style="background:#1d4ed8;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">交換申請へ進む</button>
         </div>
       </div>
-      <div class="card">
-        <b style="font-size:13px;">🏦 本人確認・振込先口座登録（報酬受取時に必須）</b>
+      <div id="bankCard" class="card" style="display:none;border-color:#1d4ed8;background:#eff6ff;">
+        <b style="font-size:13px;color:#1e40af;">🏦 本人確認・振込先口座の入力（交換申請）</b>
         <div style="font-size:10.5px;color:#dc2626;margin-top:4px;line-height:1.4;">※ご登録の会員氏名と<b>同一名義の口座</b>のみお振込可能です。<br>※お振込時の銀行振込手数料は受取人（依頼者）様負担となります。</div>
-        <input type="text" id="pRealName" placeholder="本名（振込口座名義と同一・漢字/カナ）" style="margin-top:6px;">
-        <input type="text" id="pBirthAge" placeholder="生年月日・年齢（例：1985/05/10・41歳）" style="margin-top:6px;">
+        <input type="text" id="pRealName" placeholder="本名（漢字・口座名義と同一）" style="margin-top:6px;">
+        <input type="text" id="pKanaName" placeholder="口座名義（全角カタカナ・例：マツヤマ イサオ）" style="margin-top:6px;">
+        <input type="text" id="pBirthAge" placeholder="生年月日（例：1985/05/10）" style="margin-top:6px;">
         <input type="text" id="pFullAddr" placeholder="現住所（郵便番号・都道府県〜番地）" style="margin-top:6px;">
-        <textarea id="pBankInfo" rows="2" placeholder="銀行名・支店名・種別(普通/当座)・口座番号・口座名義" style="margin-top:6px;"></textarea>
-        <button class="btn-g" style="background:#1d4ed8;" onclick="saveProfile()">💾 本人情報・振込口座を保存する</button>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" id="pBankName" placeholder="銀行名（例：楽天銀行）" style="flex:1;">
+          <input type="text" id="pBranchName" placeholder="支店名（例：第一営業支店）" style="flex:1;">
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <select id="pAccType" style="width:95px;padding:8px;font-size:14px;"><option value="普通">普通</option><option value="当座">当座</option></select>
+          <input type="text" id="pAccNum" placeholder="口座番号（7桁の数字）" style="flex:1;">
+        </div>
+        <button class="btn-g" style="background:#1d4ed8;" onclick="saveAndExchange()">💾 口座を保存して交換申請を確定する</button>
       </div>
-      <div class="card">
-        <b style="font-size:13px;">📩 ペンネーム変更・退会・運営へのお問い合わせ</b>
-        <div style="font-size:10.5px;color:#64748b;margin-top:3px;">※なりすまし防止のため一度登録したペンネームはロックされます。変更やデータ削除は下記より申請してください。</div>
         <select id="inqSubj" style="margin-top:6px;padding:7px;font-size:13px;">
           <option value="ペンネーム変更申請">ペンネーム変更申請（希望名をご記入ください）</option>
           <option value="報酬・振込に関する質問">報酬・振込に関する質問</option>
@@ -366,8 +371,11 @@ function loadMyPage(){
   postApi({ action:'mypage', contact:c }, function(r){
     if(!r.found){ alert('まだ投稿履歴がありません'); return; }
     document.getElementById('myDash').style.display='block'; var u = r.user;
-    document.getElementById('mName').innerText=u.name+' 様'; document.getElementById('mRank').innerText='🏅 '+u.rank+'会員'; document.getElementById('mPts').innerText=u.pts+' pt'; document.getElementById('mRoy').innerText='¥'+u.paidTotal.toLocaleString();
-    if(u.realName!=='未登録') document.getElementById('pRealName').value=u.realName; if(u.birthAge!=='未登録') document.getElementById('pBirthAge').value=u.birthAge; if(u.fullAddr!=='未登録') document.getElementById('pFullAddr').value=u.fullAddr; if(u.bankInfo!=='未登録') document.getElementById('pBankInfo').value=u.bankInfo;
+    document.getElementById('mName').innerText=u.name+' 様'; document.getElementById('mRank').innerText='🏅 '+u.rank+'会員';
+    document.getElementById('mPts').innerText=(Number(u.pts)||0)+' pt'; document.getElementById('mRoy').innerText='¥'+(Number(u.paidTotal)||0).toLocaleString();
+    if(u.realName && u.realName!=='未登録') document.getElementById('pRealName').value=u.realName;
+    if(u.birthAge && u.birthAge!=='未登録') document.getElementById('pBirthAge').value=u.birthAge;
+    if(u.fullAddr && u.fullAddr!=='未登録') document.getElementById('pFullAddr').value=u.fullAddr;
     var html=''; r.videos.forEach(function(v){
       var vLink = (v.url && v.url.indexOf('http')===0) ? '<a href="'+v.url+'" target="_blank" style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:4px;text-decoration:none;font-size:10.5px;margin-right:4px;">▶️ 映像確認</a>' : '';
       html+='<div class="v-item"><div><b>'+v.genre+'</b><br><span style="color:#64748b;">'+v.date+'</span></div><div>'+vLink+'<span style="background:#e2e8f0;padding:2px 6px;border-radius:6px;font-weight:bold;">'+v.status+'</span></div></div>';
@@ -375,8 +383,21 @@ function loadMyPage(){
     document.getElementById('vList').innerHTML=html;
   });
 }
-function saveProfile(){ var c = document.getElementById('qContact').value; if(!c) return; postApi({ action:'profile', contact:c, realName:document.getElementById('pRealName').value, birthAge:document.getElementById('pBirthAge').value, fullAddr:document.getElementById('pFullAddr').value, bankInfo:document.getElementById('pBankInfo').value }, function(res){ alert(res.msg); }); }
-function doExchange(){ postApi({ action:'exchange', contact:document.getElementById('qContact').value, method:document.getElementById('exMethod').value }, function(res){ alert(res.msg); if(res.ok) loadMyPage(); }); }
+function openExchangeBox(){
+  var bc = document.getElementById('bankCard');
+  bc.style.display = (bc.style.display === 'block') ? 'none' : 'block';
+}
+function saveAndExchange(){
+  var c = document.getElementById('qContact').value; if(!c) return;
+  var rn = document.getElementById('pRealName').value.trim(), kn = document.getElementById('pKanaName').value.trim(), bn = document.getElementById('pBankName').value.trim(), br = document.getElementById('pBranchName').value.trim(), an = document.getElementById('pAccNum').value.trim();
+  if(!rn || !kn || !bn || !br || !an){ alert('本名・口座名義(カナ)・銀行名・支店名・口座番号をすべて入力してください'); return; }
+  var bankFull = bn + ' ' + br + ' ' + document.getElementById('pAccType').value + ' ' + an + '（名義：' + kn + '）';
+  postApi({ action:'profile', contact:c, realName:rn, birthAge:document.getElementById('pBirthAge').value, fullAddr:document.getElementById('pFullAddr').value, bankInfo:bankFull }, function(res){
+    if(res.ok){
+      postApi({ action:'exchange', contact:c, method:document.getElementById('exMethod').value }, function(exRes){ alert(exRes.msg); if(exRes.ok){ document.getElementById('bankCard').style.display='none'; loadMyPage(); } });
+    } else { alert(res.msg); }
+  });
+}
 function sendInquiry(){
   var b = document.getElementById('inqBody').value.trim(); if(!b){ alert('お問い合わせ内容を入力してください'); return; }
   postApi({ action:'inquiry', userName:localStorage.getItem('vc_user')||'未登録', contact:document.getElementById('qContact').value||localStorage.getItem('vc_contact')||'未登録', subject:document.getElementById('inqSubj').value, body:b }, function(res){ alert(res.msg); document.getElementById('inqBody').value=''; });
