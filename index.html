@@ -175,7 +175,14 @@ function postApi(d, cb){
 function sw(n){ for(var i=0;i<3;i++){ document.getElementById('p'+i).style.display=i===n?'block':'none'; document.getElementsByClassName('tab')[i].className=i===n?'tab active':'tab'; } }
 function setEco(on){ document.getElementById('ecoOverlay').style.display = on ? 'flex' : 'none'; }
 
-function toggleChat(){ var cp = document.getElementById('chatPanel'); cp.style.display = (cp.style.display === 'block') ? 'none' : 'block'; }
+var chatPoll = null;
+function toggleChat(){
+  var cp = document.getElementById('chatPanel');
+  var open = (cp.style.display !== 'block');
+  cp.style.display = open ? 'block' : 'none';
+  if(open){ loadBoard(); chatPoll = setInterval(loadBoard, 10000); }
+  else { clearInterval(chatPoll); }
+}
 function renderBoard(r){
   if(r && r.news && r.news.length > 0){
     var nHtml = ''; r.news.forEach(function(n){ nHtml += '<div>・[' + n.time + '] ' + n.text + '</div>'; });
@@ -191,12 +198,12 @@ function renderBoard(r){
 function loadBoard(){ postApi({ action:'board' }, renderBoard); }
 function sendChat(){
   var inp = document.getElementById('chatInput'), msg = inp.value.trim(); if(!msg) return;
-  var u = document.getElementById('drUser').value || localStorage.getItem('vc_user') || 'ドライバー';
+  var u = (document.getElementById('drUser').value || document.getElementById('userName').value || localStorage.getItem('vc_user') || '').trim() || 'ゲスト会員';
   inp.value = '';
   var logs = document.getElementById('chatLogs');
   logs.innerHTML += '<div style="border-bottom:1px solid #1e293b;padding:3px 0;color:#fff;"><b style="color:#38bdf8;">' + u + '</b> <span style="color:#94a3b8;font-size:10px;">(今)</span>: ' + msg + '</div>';
   logs.scrollTop = logs.scrollHeight;
-  postApi({ action:'chat', userName:u, msg:msg }, renderBoard);
+  postApi({ action:'chat', userName:u, msg:msg }, function(){});
 }
 
 document.addEventListener('visibilitychange', function(){
