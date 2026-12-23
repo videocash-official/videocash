@@ -9,18 +9,20 @@
 <style>
   body { font-family: -apple-system, sans-serif; background: #0f172a; color: #1e293b; margin: 0; padding: 8px; }
   .app { width: 100%; max-width: 440px; margin: 0 auto; background: #f8fafc; border-radius: 18px; overflow: hidden; }
-  .top { background: #0f172a; color: #fff; padding: 12px; text-align: center; }
+  .top { background: #0f172a; color: #fff; padding: 11px; text-align: center; }
   .top h1 { margin: 0; font-size: 17px; }
   .top p { margin: 2px 0 0; font-size: 10.5px; color: #93c5fd; }
+  .news-box { background: #1e293b; color: #fef08a; padding: 7px 10px; font-size: 11px; border-top: 1px solid #334155; }
+  .news-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #f87171; margin-bottom: 3px; }
   .tabs { display: flex; background: #e2e8f0; }
-  .tab { flex: 1; padding: 11px 2px; font-weight: bold; font-size: 11.5px; border: none; background: transparent; color: #475569; cursor: pointer; }
+  .tab { flex: 1; padding: 10px 2px; font-weight: bold; font-size: 11px; border: none; background: transparent; color: #475569; cursor: pointer; }
   .tab.active { background: #f8fafc; color: #1d4ed8; border-top: 3px solid #1d4ed8; }
   .box { padding: 12px; }
   label { display: block; font-size: 12px; font-weight: bold; margin: 8px 0 4px; }
   input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; background: #fff; }
   .btn-g { width: 100%; background: #059669; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: bold; margin-top: 8px; font-size: 14px; cursor: pointer; }
   .btn-r { width: 100%; background: #dc2626; color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: bold; margin-top: 10px; cursor: pointer; }
-  .cam-wrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; height: 210px; margin-top: 8px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; }
+  .cam-wrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; height: 205px; margin-top: 8px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; }
   video { width: 100%; height: 100%; object-fit: cover; display: none; }
   .hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; color: #fff; font-size: 11px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
   .hud-btm { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(0,0,0,0.65); color: #34d399; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: bold; }
@@ -30,17 +32,18 @@
   .grid2 { display: flex; gap: 8px; margin-top: 8px; }
   .stat { flex: 1; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px; text-align: center; }
   .stat b { font-size: 17px; color: #1d4ed8; display: block; }
-  .v-item { border-bottom: 1px solid #e2e8f0; padding: 7px 0; font-size: 11.5px; display: flex; justify-content: space-between; }
+  .v-item { border-bottom: 1px solid #e2e8f0; padding: 8px 0; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   #ecoOverlay { display: none; position: fixed; inset: 0; background: #000; color: #22c55e; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  #chatPanel { display: none; background: #0f172a; color: #f8fafc; padding: 8px; border-radius: 8px; margin-top: 6px; max-height: 150px; overflow-y: auto; font-size: 11px; }
   @media (orientation: landscape) and (max-height: 540px) {
     .app { max-width: 100%; border-radius: 10px; }
-    .top { padding: 5px; } .top h1 { font-size: 14px; } .top p { display: none; }
-    .tab { padding: 7px 2px; font-size: 11px; }
+    .top, .news-box { padding: 4px 8px; } .top h1 { font-size: 14px; } .top p { display: none; }
+    .tab { padding: 6px 2px; font-size: 11px; }
     .dr-inputs { display: none; }
     .dr-grid { display: flex; gap: 10px; align-items: stretch; }
-    .cam-wrap { width: 58%; height: 215px; margin-top: 0; }
+    .cam-wrap { width: 58%; height: 210px; margin-top: 0; }
     .dr-controls { width: 42%; display: flex; flex-direction: column; justify-content: center; }
-    .dr-controls button { margin-top: 6px; padding: 12px 8px; font-size: 13px; }
+    .dr-controls button { margin-top: 6px; padding: 11px 8px; font-size: 13px; }
   }
 </style>
 </head>
@@ -50,7 +53,18 @@
   <p style="font-size:12px;color:#64748b;margin-top:8px;">衝撃・音・映像異常を検知すると自動で画面が点灯します<br>（画面タップで通常表示に戻ります）</p>
 </div>
 <div class="app">
-  <div class="top"><h1>VideoCash 公式投稿＆ドラレコ</h1><p>動画投稿で毎日ポイント ＋ TV採用で一生印税</p></div>
+  <div class="top"><h1>VideoCash 公式投稿＆ドラレコ</h1><p>動画投稿で毎日ポイント ＋ 使われる毎に報酬発生</p></div>
+  <div class="news-box">
+    <div class="news-head"><span>📢 緊急撮影募集＆事故・天気速報</span><button onclick="toggleChat()" style="background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">💬 投稿者チャット開閉</button></div>
+    <div id="newsTicker">読み込み中...</div>
+    <div id="chatPanel">
+      <div id="chatLogs" style="margin-bottom:6px;"></div>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="chatInput" placeholder="道路・天気・目撃情報を共有..." style="padding:5px;font-size:13px;">
+        <button onclick="sendChat()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:0 10px;font-weight:bold;font-size:12px;white-space:nowrap;">送信</button>
+      </div>
+    </div>
+  </div>
   <div class="tabs">
     <button class="tab active" onclick="sw(0)">🚗 自動検知ドラレコ</button>
     <button class="tab" onclick="sw(1)">📹 スクープ投稿</button>
@@ -58,7 +72,7 @@
   </div>
   <div id="p0" class="box">
     <div class="dr-inputs">
-      <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">📱 <b>横向き設置で広角撮影</b>（縦置きでも横16:9で録画されます）<br>🔋 <b>運転中は充電接続</b>＋<b>省エネ黒画面モード</b>推奨</div>
+      <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">⚠️ <b>車載ホルダーはカメラレンズが隠れないタイプ</b>をご使用ください<br>📱 横向き設置で広角撮影（縦置きでも横16:9録画）＋🔋充電接続推奨</div>
       <input type="text" id="drUser" placeholder="ペンネーム（1回入力で全タブ自動記憶）" oninput="syncProfile('user',this.value)" style="margin-bottom:6px;">
       <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
       <select id="gSens" style="margin-bottom:6px;">
@@ -83,7 +97,7 @@
     </div>
   </div>
   <div id="p1" class="box" style="display:none;">
-    <div style="font-size:11px;background:#fef3c7;color:#92400e;padding:7px 9px;border-radius:6px;margin-bottom:8px;">💰 すべての投稿で<b>毎日ポイント獲得</b>！さらにTV採用で<b>2年5割・以降一生3割の印税</b>を還元します</div>
+    <div style="font-size:11px;background:#fef3c7;color:#92400e;padding:7px 9px;border-radius:6px;margin-bottom:8px;">💰 すべての投稿で<b>毎日ポイント獲得</b>！さらにTV・メディアで使われる毎に報酬が発生します</div>
     <label>ジャンル選択</label>
     <select id="postType">
       <option value="🚨 ニュース（事件・事故）">🚨 ニュース（事件・事故・危険運転・ドラレコ）</option>
@@ -95,12 +109,16 @@
     <label>連絡先・会員ID（自動記憶）</label><input type="text" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
     <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
     <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
-    <label>GPS位置証明（任意）</label><input type="text" id="gps" readonly><button type="button" class="btn-g" onclick="getGPS()">📍 現在地GPSを取得</button>
+    <label>GPS位置証明（任意）</label>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="text" id="gps" readonly placeholder="未取得" style="flex:1;">
+      <button type="button" class="btn-g" onclick="getGPS()" style="width:auto;margin-top:0;padding:10px 12px;white-space:nowrap;">📍 現在地GPSを取得</button>
+    </div>
     <div style="font-size:11px;color:#dc2626;font-weight:bold;margin-top:8px;">
       <label><input type="checkbox" id="c1" style="width:auto;"> 自ら撮影した動画です（他人の転載ではありません）</label>
       <label><input type="checkbox" id="c2" style="width:auto;"> 重複投稿禁止・報酬規約に同意します</label>
     </div>
-    <button id="sBtn" class="btn-r" onclick="send()">🚀 動画を送信してポイント＆印税権利を獲得！</button>
+    <button id="sBtn" class="btn-r" onclick="send()">🚀 動画を送信してポイント＆報酬権利を獲得！</button>
     <div id="resBox" class="card" style="display:none;background:#ecfdf5;border-color:#059669;text-align:center;"></div>
   </div>
   <div id="p2" class="box" style="display:none;">
@@ -109,26 +127,29 @@
     <div id="myDash" style="display:none;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;"><b id="mName"></b><span id="mRank" class="rank-badge"></span></div>
-        <div class="grid2"><div class="stat"><span>保有ポイント</span><b id="mPts">0 pt</b></div><div class="stat" style="background:#fffbeb;"><span>一生印税</span><b id="mRoy" style="color:#d97706;">¥0</b></div></div>
-        <div style="margin-top:10px;display:flex;gap:6px;">
-          <select id="exMethod" style="flex:1;padding:6px;font-size:13px;"><option>Amazonギフト券 3,000円分</option><option>銀行振込 3,000円</option></select>
+        <div class="grid2"><div class="stat"><span>保有ポイント</span><b id="mPts">0 pt</b></div><div class="stat" style="background:#fffbeb;"><span>累計報酬（振込済）</span><b id="mRoy" style="color:#d97706;">¥0</b></div></div>
+        <div style="font-size:10.5px;color:#64748b;margin-top:6px;">※交換申請は <b>5,000pt以上</b> から可能です（銀行振込手数料は受取人様負担となります）</div>
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <select id="exMethod" style="flex:1;padding:6px;font-size:13px;"><option>銀行振込 5,000円〜</option><option>Amazonギフト券 5,000円分〜</option></select>
           <button onclick="doExchange()" style="background:#1d4ed8;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:13px;">交換申請</button>
         </div>
       </div>
       <div class="card">
         <b style="font-size:13px;">🏦 本人確認・振込先口座登録（報酬受取時に必須）</b>
-        <input type="text" id="pRealName" placeholder="本名（振込口座名義・漢字/カナ）" style="margin-top:6px;">
+        <div style="font-size:10.5px;color:#dc2626;margin-top:4px;line-height:1.4;">※ご登録の会員氏名と<b>同一名義の口座</b>のみお振込可能です。<br>※お振込時の銀行振込手数料は受取人（依頼者）様負担となります。</div>
+        <input type="text" id="pRealName" placeholder="本名（振込口座名義と同一・漢字/カナ）" style="margin-top:6px;">
         <input type="text" id="pBirthAge" placeholder="生年月日・年齢（例：1985/05/10・41歳）" style="margin-top:6px;">
         <input type="text" id="pFullAddr" placeholder="現住所（郵便番号・都道府県〜番地）" style="margin-top:6px;">
         <textarea id="pBankInfo" rows="2" placeholder="銀行名・支店名・種別(普通/当座)・口座番号・口座名義" style="margin-top:6px;"></textarea>
         <button class="btn-g" style="background:#1d4ed8;" onclick="saveProfile()">💾 本人情報・振込口座を保存する</button>
       </div>
-      <div class="card"><b>📹 投稿履歴</b><div id="vList"></div></div>
+      <div class="card"><b>📹 投稿履歴（自分の投稿映像を確認）</b><div id="vList"></div></div>
     </div>
   </div>
 </div>
+
 <script>
-var GAS_URL = "https://script.google.com/macros/s/AKfycbyLEOYch0ma2mv4MiFRuSG7RWb5kRkEhp46hIha3Dz6VJ6mxzWgL4S6ueaCabJXecSl/exec";
+var GAS_URL = "ここにあなたのGAS_URLを貼る";
 var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, drawTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
 
 function syncProfile(type, val){
@@ -139,36 +160,45 @@ function syncProfile(type, val){
 window.onload = function(){
   if(localStorage.getItem('vc_user')) syncProfile('user', localStorage.getItem('vc_user'));
   if(localStorage.getItem('vc_contact')) syncProfile('contact', localStorage.getItem('vc_contact'));
+  loadBoard();
 };
 
-document.addEventListener('visibilitychange', function(){
-  if(document.hidden){
-    if(isRec){ wasRecBeforeCall = true; stopCameraOnly(); }
-  } else {
-    if(wasRecBeforeCall){
-      wasRecBeforeCall = false;
-      setTimeout(function(){
-        if(confirm('📞 通話・別画面からの復帰を検知しました。\nドラレコ録画（自動検知）を継続しますか？')){
-          startCameraAndRec();
-          document.getElementById('drMsg').innerText = '🔄 ドラレコ監視を再開しました';
-        }
-      }, 300);
-    }
-  }
-});
-
-function postApi(d, cb){ fetch(GAS_URL, { method:'POST', body:JSON.stringify(d) }).then(function(r){ return r.json(); }).then(cb).catch(function(e){ alert('通信エラー:'+e); }); }
+function postApi(d, cb){ fetch(GAS_URL, { method:'POST', body:JSON.stringify(d) }).then(function(r){ return r.json(); }).then(cb).catch(function(e){ console.log(e); }); }
 function sw(n){ for(var i=0;i<3;i++){ document.getElementById('p'+i).style.display=i===n?'block':'none'; document.getElementsByClassName('tab')[i].className=i===n?'tab active':'tab'; } }
 function setEco(on){ document.getElementById('ecoOverlay').style.display = on ? 'flex' : 'none'; }
+
+function toggleChat(){ var cp = document.getElementById('chatPanel'); cp.style.display = (cp.style.display === 'block') ? 'none' : 'block'; }
+function renderBoard(r){
+  if(r.news && r.news.length > 0){
+    var nHtml = ''; r.news.forEach(function(n){ nHtml += '<div>・[' + n.time + '] ' + n.text + '</div>'; });
+    document.getElementById('newsTicker').innerHTML = nHtml;
+  }
+  if(r.chats){
+    var cHtml = ''; r.chats.forEach(function(c){ cHtml += '<div style="border-bottom:1px solid #1e293b;padding:3px 0;"><b style="color:#38bdf8;">' + c.name + '</b> <span style="color:#64748b;font-size:10px;">(' + c.time + ')</span>: ' + c.msg + '</div>'; });
+    document.getElementById('chatLogs').innerHTML = cHtml;
+  }
+}
+function loadBoard(){ postApi({ action:'board' }, renderBoard); }
+function sendChat(){
+  var inp = document.getElementById('chatInput'), msg = inp.value.trim(); if(!msg) return;
+  var u = document.getElementById('drUser').value || localStorage.getItem('vc_user') || 'ドライバー';
+  inp.value = ''; postApi({ action:'chat', userName:u, msg:msg }, renderBoard);
+}
+
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ if(isRec){ wasRecBeforeCall = true; stopCameraOnly(); } }
+  else if(wasRecBeforeCall){
+    wasRecBeforeCall = false;
+    setTimeout(function(){ if(confirm('📞 通話・別画面からの復帰を検知しました。\nドラレコ録画（自動検知）を継続しますか？')){ startCameraAndRec(); document.getElementById('drMsg').innerText = '🔄 ドラレコ監視を再開しました'; } }, 300);
+  }
+});
 
 function startRecLoop(recStream){
   if(!recStream || !isRec) return;
   var chunks = [];
   if(typeof MediaRecorder.isTypeSupported==='function' && !MediaRecorder.isTypeSupported('video/mp4')){ mime='video/webm'; ext='webm'; }
   recorder = new MediaRecorder(recStream, { mimeType: mime, videoBitsPerSecond: 6000000 });
-  recorder.ondataavailable = function(e){
-    if(e.data && e.data.size>0){ chunks.push(e.data); var max = pendingReason ? 16 : 10; while(chunks.length > max) chunks.shift(); }
-  };
+  recorder.ondataavailable = function(e){ if(e.data && e.data.size>0){ chunks.push(e.data); var max = pendingReason ? 16 : 10; while(chunks.length > max) chunks.shift(); } };
   recorder.onstop = function(){
     if(pendingReason){ var r = pendingReason; pendingReason = ''; uploadVideo(r, new Blob(chunks, { type: mime })); }
     if(isRec) startRecLoop(recStream);
@@ -183,31 +213,20 @@ function startCameraAndRec(){
   navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ideal:1920}, height:{ideal:1080} }, audio:true }).then(function(s){
     stream = s; var vid = document.getElementById('preview'); vid.srcObject = s; vid.style.display = 'block'; document.getElementById('camPlaceholder').style.display = 'none';
     isRec = true;
-    // 縦置きでも横向きでも常に16:9フルHD(1920x1080)の横動画マスターを生成する仮想キャンバス
-    var recCvs = document.createElement('canvas'); recCvs.width = 1920; recCvs.height = 1080;
-    var rCtx = recCvs.getContext('2d');
+    var recCvs = document.createElement('canvas'); recCvs.width = 1920; recCvs.height = 1080; var rCtx = recCvs.getContext('2d');
     drawTimer = setInterval(function(){
       if(vid.readyState === 4){
-        var vw = vid.videoWidth, vh = vid.videoHeight;
-        var targetRatio = 16 / 9, srcRatio = vw / vh;
-        var sx = 0, sy = 0, sw = vw, sh = vh;
-        if(srcRatio < targetRatio){ sh = vw / targetRatio; sy = (vh - sh) / 2; }
-        else { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+        var vw = vid.videoWidth, vh = vid.videoHeight, targetRatio = 16 / 9, srcRatio = vw / vh, sx = 0, sy = 0, sw = vw, sh = vh;
+        if(srcRatio < targetRatio){ sh = vw / targetRatio; sy = (vh - sh) / 2; } else { sw = vh * targetRatio; sx = (vw - sw) / 2; }
         rCtx.drawImage(vid, sx, sy, sw, sh, 0, 0, 1920, 1080);
       }
     }, 33);
-    var outStream = recCvs.captureStream(30);
-    if(s.getAudioTracks().length > 0) outStream.addTrack(s.getAudioTracks()[0]);
+    var outStream = recCvs.captureStream(30); if(s.getAudioTracks().length > 0) outStream.addTrack(s.getAudioTracks()[0]);
     startRecLoop(outStream);
-
     document.getElementById('recStatus').innerText = '● REC 横16:9フルHD監視中'; document.getElementById('drStartBtn').innerText = '⏹ 録画停止';
     document.getElementById('drEcoBtn').style.display = 'block'; document.getElementById('drSaveBtn').style.display = 'block';
     document.getElementById('hudSensor').innerText = '🛡️ 揺れ・音・映像 3重センサー監視中';
-    navigator.geolocation.watchPosition(function(p){
-      curGps = p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
-      curSpeedKmh = p.coords.speed ? Math.round(p.coords.speed * 3.6) : 0;
-      document.getElementById('hudGps').innerText = curSpeedKmh + 'km/h | ' + curGps;
-    });
+    navigator.geolocation.watchPosition(function(p){ curGps = p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5); curSpeedKmh = p.coords.speed ? Math.round(p.coords.speed * 3.6) : 0; document.getElementById('hudGps').innerText = curSpeedKmh + 'km/h | ' + curGps; });
     window.addEventListener('devicemotion', onMotion); startTripleSensor(s, vid);
   }).catch(function(err){ alert('カメラエラー: ' + err.message); });
 }
@@ -220,16 +239,8 @@ function stopCameraOnly(){
   document.getElementById('drEcoBtn').style.display = 'none'; document.getElementById('drSaveBtn').style.display = 'none';
 }
 
-function toggleDashcam(){
-  if(!isRec){ wasRecBeforeCall = false; startCameraAndRec(); }
-  else { wasRecBeforeCall = false; stopCameraOnly(); }
-}
-
-function cancelAutoSend(){
-  clearTimeout(sendTimer); coolDown = false;
-  document.getElementById('hudSensor').innerText = '🛡️ 送信キャンセル済（監視継続中）';
-  document.getElementById('drMsg').innerText = '✋ 自動送信をキャンセルしました（スマホ取り外し等）';
-}
+function toggleDashcam(){ if(!isRec){ wasRecBeforeCall = false; startCameraAndRec(); } else { wasRecBeforeCall = false; stopCameraOnly(); } }
+function cancelAutoSend(){ clearTimeout(sendTimer); coolDown = false; document.getElementById('hudSensor').innerText = '🛡️ 送信キャンセル済（監視継続中）'; document.getElementById('drMsg').innerText = '✋ 自動送信をキャンセルしました'; }
 
 function fireTrigger(label){
   if(!isRec || coolDown) return; coolDown = true; setEco(false);
@@ -263,7 +274,7 @@ function startTripleSensor(s, vid){
 
 function uploadVideo(reason, blob){
   var u = document.getElementById('drUser').value || 'ゲストドライバー', ct = document.getElementById('drContact').value || localStorage.getItem('vc_contact') || 'guest';
-  document.getElementById('drMsg').innerText = '📡 ' + reason + ' → 横16:9フルHD正規MP4（計30秒）を送信中...';
+  document.getElementById('drMsg').innerText = '📡 ' + reason + ' → 横16:9フルHD正規MP4を送信中...';
   var r = new FileReader();
   r.onload = function(e){ postApi({ action:'submit', postType:'🚨 3重自動検知送信', userName:u, contact:ct, area:'GPS自動記録', genre:'自動検知ドラレコ', memo:reason + ' (' + curSpeedKmh + 'km/h)', gps:curGps, fileName:'dashcam.'+ext, fileData:e.target.result }, function(res){ document.getElementById('drMsg').innerText = '✅ 送信完了！(ID:'+res.id+') +'+res.earn+'pt獲得'; }); };
   r.readAsDataURL(blob);
@@ -284,9 +295,12 @@ function loadMyPage(){
   postApi({ action:'mypage', contact:c }, function(r){
     if(!r.found){ alert('まだ投稿履歴がありません'); return; }
     document.getElementById('myDash').style.display='block'; var u = r.user;
-    document.getElementById('mName').innerText=u.name+' 様'; document.getElementById('mRank').innerText='🏅 '+u.rank+'会員'; document.getElementById('mPts').innerText=u.pts+' pt'; document.getElementById('mRoy').innerText='¥'+u.roy.toLocaleString();
+    document.getElementById('mName').innerText=u.name+' 様'; document.getElementById('mRank').innerText='🏅 '+u.rank+'会員'; document.getElementById('mPts').innerText=u.pts+' pt'; document.getElementById('mRoy').innerText='¥'+u.paidTotal.toLocaleString();
     if(u.realName!=='未登録') document.getElementById('pRealName').value=u.realName; if(u.birthAge!=='未登録') document.getElementById('pBirthAge').value=u.birthAge; if(u.fullAddr!=='未登録') document.getElementById('pFullAddr').value=u.fullAddr; if(u.bankInfo!=='未登録') document.getElementById('pBankInfo').value=u.bankInfo;
-    var html=''; r.videos.forEach(function(v){ html+='<div class="v-item"><div><b>'+v.genre+'</b><br><span style="color:#64748b;">'+v.date+'</span></div><span style="background:#e2e8f0;padding:2px 6px;border-radius:6px;font-weight:bold;">'+v.status+'</span></div>'; });
+    var html=''; r.videos.forEach(function(v){
+      var vLink = (v.url && v.url.indexOf('http')===0) ? '<a href="'+v.url+'" target="_blank" style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:4px;text-decoration:none;font-size:10.5px;margin-right:4px;">▶️ 映像確認</a>' : '';
+      html+='<div class="v-item"><div><b>'+v.genre+'</b><br><span style="color:#64748b;">'+v.date+'</span></div><div>'+vLink+'<span style="background:#e2e8f0;padding:2px 6px;border-radius:6px;font-weight:bold;">'+v.status+'</span></div></div>';
+    });
     document.getElementById('vList').innerHTML=html;
   });
 }
@@ -295,4 +309,3 @@ function doExchange(){ postApi({ action:'exchange', contact:document.getElementB
 </script>
 </body>
 </html>
-
