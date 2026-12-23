@@ -183,6 +183,10 @@ function toggleChat(){
   if(open){ loadBoard(); chatPoll = setInterval(loadBoard, 10000); }
   else { clearInterval(chatPoll); }
 }
+function manualRefresh(){
+  var b = document.getElementById('refBtn'); b.innerText = '⏳ 更新中...';
+  postApi({ action:'board' }, function(r){ renderBoard(r); b.innerText = '✅ 最新'; setTimeout(function(){ b.innerText = '🔄 更新'; }, 1500); });
+}
 function renderBoard(r){
   if(r && r.news && r.news.length > 0){
     var nHtml = ''; r.news.forEach(function(n){ nHtml += '<div>・[' + n.time + '] ' + n.text + '</div>'; });
@@ -191,7 +195,7 @@ function renderBoard(r){
     document.getElementById('newsTicker').innerText = '【募集中】全国の事故・危険運転・雪道映像を募集中！';
   }
   if(r && r.chats){
-    var cHtml = ''; r.chats.forEach(function(c){ cHtml += '<div style="border-bottom:1px solid #1e293b;padding:3px 0;color:#fff;"><b style="color:#38bdf8;">' + c.name + '</b> <span style="color:#94a3b8;font-size:10px;">(' + c.time + ')</span>: ' + c.msg + '</div>'; });
+    var cHtml = ''; r.chats.slice().reverse().forEach(function(c){ cHtml += '<div style="border-bottom:1px solid #1e293b;padding:3px 0;color:#fff;"><b style="color:#38bdf8;">' + c.name + '</b> <span style="color:#94a3b8;font-size:10px;">(' + c.time + ')</span>: ' + c.msg + '</div>'; });
     document.getElementById('chatLogs').innerHTML = cHtml;
   }
 }
