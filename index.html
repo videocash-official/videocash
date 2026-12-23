@@ -73,7 +73,7 @@
   <div id="p0" class="box">
     <div class="dr-inputs">
       <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">⚠️ <b>車載ホルダーはカメラレンズが隠れないタイプ</b>をご使用ください<br>📱 横向き設置で広角撮影（縦置きでも横16:9録画）＋🔋充電接続推奨</div>
-      <input type="text" id="drUser" placeholder="ペンネーム（1回入力で全タブ自動記憶）" oninput="syncProfile('user',this.value)" style="margin-bottom:6px;">
+      <input type="text" id="drUser" placeholder="ペンネーム（初回登録後に自動固定・変更不可）" onchange="lockUserName(this.value)" style="margin-bottom:6px;">
       <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
       <select id="gSens" style="margin-bottom:6px;">
         <option value="18">衝撃感度：標準（急ブレーキ・段差）</option>
@@ -105,7 +105,7 @@
       <option value="😂 おもしろ動画（ハプニング）">😂 おもしろ動画（ハプニング・珍事・動物・キッズ）</option>
     </select>
     <label>動画ファイル選択（スマホ撮影・既存ドラレコ動画）</label><input type="file" id="vFile" accept="video/*">
-    <label>ペンネーム（自動記憶）</label><input type="text" id="userName" placeholder="例：小山ドライバー" oninput="syncProfile('user',this.value)">
+    <label>ペンネーム（初回登録後に自動固定・変更不可）</label><input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)">
     <label>連絡先・会員ID（自動記憶）</label><input type="text" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
     <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
     <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
@@ -143,6 +143,38 @@
         <textarea id="pBankInfo" rows="2" placeholder="銀行名・支店名・種別(普通/当座)・口座番号・口座名義" style="margin-top:6px;"></textarea>
         <button class="btn-g" style="background:#1d4ed8;" onclick="saveProfile()">💾 本人情報・振込口座を保存する</button>
       </div>
+      <div class="card">
+        <b style="font-size:13px;">📩 ペンネーム変更・退会・運営へのお問い合わせ</b>
+        <div style="font-size:10.5px;color:#64748b;margin-top:3px;">※なりすまし防止のため一度登録したペンネームはロックされます。変更やデータ削除は下記より申請してください。</div>
+        <select id="inqSubj" style="margin-top:6px;padding:7px;font-size:13px;">
+          <option value="ペンネーム変更申請">ペンネーム変更申請（希望名をご記入ください）</option>
+          <option value="報酬・振込に関する質問">報酬・振込に関する質問</option>
+          <option value="アプリの不具合・その他">アプリの不具合・その他</option>
+          <option value="退会・登録データ削除申請">退会・登録データ削除申請</option>
+        </select>
+        <textarea id="inqBody" rows="2" placeholder="お問い合わせ内容を入力..." style="margin-top:6px;"></textarea>
+        <button class="btn-g" style="background:#475569;" onclick="sendInquiry()">✉️ 運営へ送信する</button>
+      </div>
+      <div class="card" style="background:#f8fafc;font-size:11px;line-height:1.55;color:#334155;">
+        <details>
+          <summary style="font-weight:bold;cursor:pointer;color:#1d4ed8;">📜 利用規約・プライバシーポリシー・運営者情報を見る</summary>
+          <div style="margin-top:8px;border-top:1px solid #cbd5e1;padding-top:8px;">
+            <b>【運営者情報】</b><br>
+            サービス名：VideoCash（ビデオキャッシュ）<br>
+            運営会社：NEXT VISION株式会社　代表取締役　松山 功（VideoCash運営事務局）<br>
+            所在地：〒107-0061 東京都港区北青山一丁目3番1号 アールキューブ青山3階<br>
+            連絡先：マイページ内お問い合わせフォーム または nextvisionvideocash@gmail.com<br><br>
+            <b>【利用規約・著作権および報酬規定（暫定版）】</b><br>
+            1.（権利保証および再投稿禁止）投稿者は自ら撮影した未公開映像のみを投稿するものとし、無断転載・他社への二重提供・過去に当サービスへ投稿済みの映像を再投稿（一部編集・切り抜き・日時変更等を含む）する行為を固く禁じます。違反が判明した場合、保有ポイントの全没収・報酬支払停止・アカウント永久停止等の措置をとります。<br>
+            2.（著作権の譲渡）投稿完了をもって、当該投稿動画に関する著作権（著作権法第27条および第28条の権利を含む）は運営会社（NEXT VISION株式会社）へ譲渡されるものとし、当サービスは独占的な編集・放送・配信・アーカイブ販売等の利用権を永続的に有するものとします。<br>
+            3.（価値の経年推移と報酬還元）映像の報道・商業的価値は<b>撮影日時から5年間</b>をかけて緩やかに逓減し、5年経過後もアーカイブ素材として継続活用されます。テレビ局・配信メディア等への採用・販売実績に応じて所定の報酬（ポイント）を還元し、保有5,000pt以上から交換申請が可能です。振込口座は会員本名と同一名義に限り、銀行振込手数料は受取人様負担とします。<br>
+            4.（ペンネーム固定）なりすまし防止のため初回登録後のペンネームは自動ロックされ、変更は本フォームからの運営審査制とします。<br><br>
+            <b>【プライバシーポリシー】</b><br>
+            取得した個人情報（氏名・生年月日・住所・振込口座・連絡先・GPS位置情報）は、本人確認、報酬振込、撮影状況の裏付け確認、緊急撮影募集・採用連絡の目的にのみ利用し、法令に基づく場合を除き第三者へ提供しません。退会・登録データ削除申請があった場合は、未払い報酬の精算完了後に登録個人情報を速やかに削除いたします（なお、譲渡済みの投稿動画に関する運営会社の権利は退会後も存続します）。
+          </div>
+        </details>
+      </div>
+
       <div class="card"><b>📹 投稿履歴（自分の投稿映像を確認）</b><div id="vList"></div></div>
     </div>
   </div>
@@ -152,17 +184,27 @@
 var GAS_URL = "https://script.google.com/macros/s/AKfycbyLEOYch0ma2mv4MiFRuSG7RWb5kRkEhp46hIha3Dz6VJ6mxzWgL4S6ueaCabJXecSl/exec";
 var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, drawTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
 
-function syncProfile(type, val){
-  if(type === 'user'){ localStorage.setItem('vc_user', val); document.getElementById('drUser').value = val; document.getElementById('userName').value = val; }
-  else { localStorage.setItem('vc_contact', val); document.getElementById('drContact').value = val; document.getElementById('contact').value = val; document.getElementById('qContact').value = val; }
+function lockUserName(val){
+  val = val.trim(); if(!val) return;
+  if(!localStorage.getItem('vc_user')){ localStorage.setItem('vc_user', val); }
+  applyUserLock();
 }
-
+function applyUserLock(){
+  var locked = localStorage.getItem('vc_user');
+  if(locked){
+    var d1 = document.getElementById('drUser'), d2 = document.getElementById('userName');
+    d1.value = locked; d1.readOnly = true; d1.style.background = '#e2e8f0';
+    d2.value = locked; d2.readOnly = true; d2.style.background = '#e2e8f0';
+  }
+}
+function syncProfile(type, val){
+  if(type === 'contact'){ localStorage.setItem('vc_contact', val); document.getElementById('drContact').value = val; document.getElementById('contact').value = val; document.getElementById('qContact').value = val; }
+}
 window.onload = function(){
-  if(localStorage.getItem('vc_user')) syncProfile('user', localStorage.getItem('vc_user'));
+  applyUserLock();
   if(localStorage.getItem('vc_contact')) syncProfile('contact', localStorage.getItem('vc_contact'));
   loadBoard();
 };
-
 function postApi(d, cb){
   fetch(GAS_URL, { method:'POST', body:JSON.stringify(d) })
     .then(function(r){ return r.json(); })
@@ -189,7 +231,7 @@ function manualRefresh(){
 }
 function renderBoard(r){
   if(r && r.news && r.news.length > 0){
-    var nHtml = ''; r.news.forEach(function(n){ nHtml += '<div>・[' + n.time + '] ' + n.text + '</div>'; });
+    var nHtml = ''; r.news.forEach(function(n){ nHtml += '<div>・[' + String(n.time).replace(/\s*GMT.*$/, '') + '] ' + n.text + '</div>'; });
     document.getElementById('newsTicker').innerHTML = nHtml;
   } else {
     document.getElementById('newsTicker').innerText = '【募集中】全国の事故・危険運転・雪道映像を募集中！';
@@ -206,11 +248,11 @@ function renderBoard(r){
 function loadBoard(){ postApi({ action:'board' }, renderBoard); }
 function sendChat(){
   var inp = document.getElementById('chatInput'), msg = inp.value.trim(); if(!msg) return;
-  var u = (document.getElementById('drUser').value || document.getElementById('userName').value || localStorage.getItem('vc_user') || '').trim() || 'ゲスト会員';
+  var u = localStorage.getItem('vc_user');
+  if(!u){ alert('チャットを利用するには、先にドラレコまたは投稿画面でペンネームを登録してください'); return; }
   inp.value = '';
   var logs = document.getElementById('chatLogs');
-  logs.innerHTML += '<div style="border-bottom:1px solid #1e293b;padding:3px 0;color:#fff;"><b style="color:#38bdf8;">' + u + '</b> <span style="color:#94a3b8;font-size:10px;">(今)</span>: ' + msg + '</div>';
-  logs.scrollTop = logs.scrollHeight;
+  logs.innerHTML = '<div style="border-bottom:1px solid #1e293b;padding:4px 0;color:#fff;"><div style="font-size:10px;color:#94a3b8;"><b style="color:#38bdf8;font-size:11px;">' + u + '</b> (今)</div><div style="margin-top:2px;">' + msg + '</div></div>' + logs.innerHTML;
   postApi({ action:'chat', userName:u, msg:msg }, function(){});
 }
 
@@ -335,6 +377,10 @@ function loadMyPage(){
 }
 function saveProfile(){ var c = document.getElementById('qContact').value; if(!c) return; postApi({ action:'profile', contact:c, realName:document.getElementById('pRealName').value, birthAge:document.getElementById('pBirthAge').value, fullAddr:document.getElementById('pFullAddr').value, bankInfo:document.getElementById('pBankInfo').value }, function(res){ alert(res.msg); }); }
 function doExchange(){ postApi({ action:'exchange', contact:document.getElementById('qContact').value, method:document.getElementById('exMethod').value }, function(res){ alert(res.msg); if(res.ok) loadMyPage(); }); }
+function sendInquiry(){
+  var b = document.getElementById('inqBody').value.trim(); if(!b){ alert('お問い合わせ内容を入力してください'); return; }
+  postApi({ action:'inquiry', userName:localStorage.getItem('vc_user')||'未登録', contact:document.getElementById('qContact').value||localStorage.getItem('vc_contact')||'未登録', subject:document.getElementById('inqSubj').value, body:b }, function(res){ alert(res.msg); document.getElementById('inqBody').value=''; });
+}
 </script>
 </body>
 </html>
