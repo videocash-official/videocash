@@ -55,7 +55,7 @@
 <div class="app">
   <div class="top"><h1>VideoCash 公式投稿＆ドラレコ</h1><p>動画投稿で毎日ポイント ＋ 使われる毎に報酬発生</p></div>
   <div class="news-box">
-    <div class="news-head"><span>📢 緊急撮影募集＆事故・天気速報</span><button onclick="toggleChat()" style="background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">💬 投稿者チャット開閉</button></div>
+        <div class="news-head"><span>📢 緊急撮影募集＆事故・天気速報</span><div><button onclick="manualRefresh()" id="refBtn" style="background:#059669;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:bold;margin-right:4px;cursor:pointer;">🔄 更新</button><button onclick="toggleChat()" style="background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">💬 チャット開閉</button></div></div>
     <div id="newsTicker">読み込み中...</div>
     <div id="chatPanel">
       <div id="chatLogs" style="margin-bottom:6px;"></div>
@@ -149,7 +149,7 @@
 </div>
 
 <script>
-var GAS_URL = "ここにあなたのGAS_URLを貼る";
+var GAS_URL = "https://script.google.com/macros/s/AKfycbyLEOYch0ma2mv4MiFRuSG7RWb5kRkEhp46hIha3Dz6VJ6mxzWgL4S6ueaCabJXecSl/exec";
 var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, drawTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
 
 function syncProfile(type, val){
