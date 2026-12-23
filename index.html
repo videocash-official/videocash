@@ -195,9 +195,13 @@ function renderBoard(r){
     document.getElementById('newsTicker').innerText = '【募集中】全国の事故・危険運転・雪道映像を募集中！';
   }
   if(r && r.chats){
-    var cHtml = ''; r.chats.slice().reverse().forEach(function(c){ cHtml += '<div style="border-bottom:1px solid #1e293b;padding:3px 0;color:#fff;"><b style="color:#38bdf8;">' + c.name + '</b> <span style="color:#94a3b8;font-size:10px;">(' + c.time + ')</span>: ' + c.msg + '</div>'; });
+    var cHtml = ''; r.chats.slice().reverse().forEach(function(c){
+      var t = String(c.time).replace(/\s*GMT.*$/, '');
+      cHtml += '<div style="border-bottom:1px solid #1e293b;padding:4px 0;color:#fff;"><div style="font-size:10px;color:#94a3b8;"><b style="color:#38bdf8;font-size:11px;">' + c.name + '</b> (' + t + ')</div><div style="margin-top:2px;">' + c.msg + '</div></div>';
+    });
     document.getElementById('chatLogs').innerHTML = cHtml;
   }
+
 }
 function loadBoard(){ postApi({ action:'board' }, renderBoard); }
 function sendChat(){
