@@ -78,7 +78,7 @@
       <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">⚠️ <b>車載ホルダーはカメラレンズが隠れないタイプ</b>をご使用ください<br>📱 横向き設置で広角撮影（縦置きでも横16:9録画）＋🔋充電接続推奨</div>
     　<div style="display:flex;gap:6px;margin-bottom:6px;">
       <input type="text" id="drUser" placeholder="ペンネーム（初回登録後に自動固定・変更不可）" onchange="lockUserName(this.value)" oninput="document.getElementById('userName').value=this.value" style="flex:1;margin:0;">
-      <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 10px;background:#475569;font-size:12px;white-space:nowrap;">🎭 匿名希望</button>
+      <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
       <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
       <select id="gSens" style="margin-bottom:6px;">
@@ -114,7 +114,7 @@
     <label>ペンネーム（公開用・初回登録後に自動固定）</label>
     <div style="display:flex;gap:6px;margin-bottom:6px;">
       <input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)" oninput="document.getElementById('drUser').value=this.value" style="flex:1;margin:0;">
-      <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 10px;background:#475569;font-size:12px;white-space:nowrap;">🎭 匿名希望</button>
+      <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
       <button type="button" class="btn-g" onclick="getGPS()" style="width:auto;margin-top:0;padding:10px 12px;white-space:nowrap;">📍 現在地GPSを取得</button>
     </div>
