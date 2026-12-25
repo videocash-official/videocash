@@ -80,7 +80,7 @@
       <input type="text" id="drUser" placeholder="ペンネーム（初回登録後に自動固定・変更不可）" onchange="lockUserName(this.value)" oninput="document.getElementById('userName').value=this.value" style="flex:1;margin:0;">
       <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
-      <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
+      <input type="email" id="drContact" placeholder="登録ID（連絡先メール・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
       <select id="gSens" style="margin-bottom:6px;">
         <option value="18">衝撃感度：標準（急ブレーキ・段差）</option>
         <option value="13">衝撃感度：高感度（テスト用：軽く振る）</option>
@@ -116,6 +116,14 @@
       <input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)" oninput="document.getElementById('drUser').value=this.value" style="flex:1;margin:0;">
       <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
+    <label>本名（非公開・本人確認＆著作権契約用・必須）</label><input type="text" id="regRealName" placeholder="例：山田 太郎（反社チェック・報酬受取時に照合）" oninput="syncProfile('realName',this.value)">
+    <label>生年月日（非公開・年齢確認＆本人確認用・必須）</label><input type="text" id="regBirth" placeholder="例：1985/05/10" oninput="syncProfile('birth',this.value)">
+    <label>登録ID（連絡先メール・1回入力で全タブ自動記憶）</label><input type="email" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
+    <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
+    <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
+    <label>GPS位置証明（任意）</label>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="text" id="gps" readonly placeholder="未取得" style="flex:1;">
       <button type="button" class="btn-g" onclick="getGPS()" style="width:auto;margin-top:0;padding:10px 12px;white-space:nowrap;">📍 現在地GPSを取得</button>
     </div>
     <div style="font-size:11px;color:#dc2626;font-weight:bold;margin-top:8px;">
@@ -123,12 +131,14 @@
       <label><input type="checkbox" id="c2" style="width:auto;"> 利用規約・著作権譲渡（5年間価値評価・アーカイブ継続）に同意します</label>
       <label><input type="checkbox" id="c3" style="width:auto;"> 私は現在および将来にわたり反社会的勢力に該当しないことを表明・確約します</label>
     </div>
-    <button id="sBtn" class="btn-r" onclick="send()">🚀 動画を送信してポイント＆報酬権利を獲得！</button>
+    <button id="sBtn" class="btn-r" onclick="send()">🚀 動画を投稿（ポイント＆報酬権利を獲得）</button>
     <div id="resBox" class="card" style="display:none;background:#ecfdf5;border-color:#059669;text-align:center;"></div>
   </div>
+
   <div id="p2" class="box" style="display:none;">
-    <label>登録した連絡先（会員ID）</label><input type="text" id="qContact" placeholder="投稿時と同じ連絡先を入力" oninput="syncProfile('contact',this.value)">
-    <button class="btn-g" onclick="loadMyPage()">🔓 マイページを開く</button>
+    <label>登録ID（連絡先メール・全タブ自動連動）</label>
+    <input type="email" id="qContact" placeholder="登録済みのメールアドレスを入力" oninput="syncProfile('contact',this.value)">
+    <button class="btn-g" onclick="loadMyPage()">🔓 マイページを更新・表示する</button>
     <div id="myDash" style="display:none;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;"><b id="mName"></b><span id="mRank" class="rank-badge"></span></div>
@@ -146,6 +156,8 @@
         <input type="text" id="pKanaName" placeholder="口座名義（全角カタカナ・例：マツヤマ イサオ）" style="margin-top:6px;">
         <input type="text" id="pBirthAge" placeholder="生年月日（例：1985/05/10）" style="margin-top:6px;">
         <input type="text" id="pFullAddr" placeholder="現住所（郵便番号・都道府県〜番地）" style="margin-top:6px;">
+        <div class="card">
+        <b style="font-size:13px;">📩 ペンネーム変更・退会・運営へのお問い合わせ</b>
         <div style="display:flex;gap:6px;margin-top:6px;">
           <input type="text" id="pBankName" placeholder="銀行名（例：楽天銀行）" style="flex:1;">
           <input type="text" id="pBranchName" placeholder="支店名（例：第一営業支店）" style="flex:1;">
@@ -265,7 +277,10 @@ function postApi(d, cb){
       if(nt && nt.innerText === '読み込み中...') nt.innerText = '【募集中】全国の事故・危険運転・雪道映像を募集中！';
     });
 }
-function sw(n){ for(var i=0;i<3;i++){ document.getElementById('p'+i).style.display=i===n?'block':'none'; document.getElementsByClassName('tab')[i].className=i===n?'tab active':'tab'; } }
+function sw(n){
+  for(var i=0;i<3;i++){ document.getElementById('p'+i).style.display=(i===n?'block':'none'); document.getElementsByClassName('tab')[i].classList.toggle('active',i===n); }
+  if(n===2 && document.getElementById('qContact').value.trim()) loadMyPage();
+}
 function setEco(on){ document.getElementById('ecoOverlay').style.display = on ? 'flex' : 'none'; }
 
 var chatPoll = null;
@@ -409,17 +424,19 @@ function uploadVideo(reason, blob){
 function getGPS(){ navigator.geolocation.getCurrentPosition(function(p){ document.getElementById('gps').value = p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5); }); }
 function send(){
   var f = document.getElementById('vFile').files[0], u = document.getElementById('userName').value.trim(), rn = document.getElementById('regRealName').value.trim(), bd = document.getElementById('regBirth').value.trim(), ct = document.getElementById('contact').value.trim(), pt = document.getElementById('postType').value;
-  if(!u || !rn || !bd || !ct || !document.getElementById('c1').checked || !document.getElementById('c2').checked || !document.getElementById('c3').checked){ alert('ペンネーム・本名・生年月日・連絡先および3つの同意チェック（反社排除含む）をすべて入力してください'); return; }
+  if(!u || !rn || !bd || !ct || !document.getElementById('c1').checked || !document.getElementById('c2').checked || !document.getElementById('c3').checked){ alert('ペンネーム・本名・生年月日・登録ID(メール)および3つの同意チェック（反社排除含む）をすべて入力してください'); return; }
   lockUserName(u); syncProfile('contact', ct); syncProfile('realName', rn); syncProfile('birth', bd);
-  var btn = document.getElementById('sBtn'); btn.disabled = true; btn.innerText = '送信中...';
+  var btn = document.getElementById('sBtn'); btn.disabled = true; btn.style.background = '#64748b'; btn.innerText = '⏳ 投稿中...（画面を閉じずにお待ちください）';
+  document.getElementById('resBox').style.display = 'none';
   var p = { action:'submit', postType:pt, userName:u, contact:ct, area:document.getElementById('area').value, genre:pt, memo:document.getElementById('memo').value, gps:document.getElementById('gps').value||'未取得', fileName:f?f.name:'', fileData:'' };
   if(f && f.size <= 40*1024*1024){ var r = new FileReader(); r.onload = function(e){ p.fileData = e.target.result; callApi(p); }; r.readAsDataURL(f); } else { callApi(p); }
 }
 function callApi(p){
   postApi(p, function(res){
     postApi({ action:'profile', contact:p.contact, realName:document.getElementById('regRealName').value.trim(), birthAge:document.getElementById('regBirth').value.trim(), fullAddr:'未登録', bankInfo:'未登録' }, function(){});
-    var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b>🎉 投稿完了！(ID:'+res.id+')</b><br>獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b>';
-    document.getElementById('sBtn').disabled=false; document.getElementById('sBtn').innerText='🚀 続けて投稿する';
+    var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b style="color:#059669;font-size:15px;">✅ 投稿完了！次の動画を投稿できます</b><br><span style="font-size:12px;">受付ID: '+res.id+' ／ 獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b></span>';
+    document.getElementById('vFile').value = '';
+    var btn = document.getElementById('sBtn'); btn.disabled = false; btn.style.background = '#dc2626'; btn.innerText = '🚀 投稿完了！続けて次の動画を投稿する';
   });
 }
 function loadMyPage(){
