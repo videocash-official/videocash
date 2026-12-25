@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>VideoCash 公式投稿＆ドラレコ</title>
 <link rel="apple-touch-icon" href="videocashicon.jpg">
 <link rel="icon" type="image/jpeg" href="videocashicon.jpg">
@@ -189,6 +192,10 @@
 </div>
 
 <script>
+var lm = document.lastModified;
+if(lm && localStorage.getItem('vc_lm') && localStorage.getItem('vc_lm') !== lm){
+  localStorage.setItem('vc_lm', lm); window.location.reload(true);
+} else if(lm){ localStorage.setItem('vc_lm', lm); }  
 var GAS_URL = "https://script.google.com/macros/s/AKfycbyLEOYch0ma2mv4MiFRuSG7RWb5kRkEhp46hIha3Dz6VJ6mxzWgL4S6ueaCabJXecSl/exec";
 var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, drawTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
 
@@ -354,9 +361,13 @@ function stopCameraOnly(){
   document.getElementById('drEcoBtn').style.display = 'none'; document.getElementById('drSaveBtn').style.display = 'none';
 }
 
-function toggleDashcam(){ if(!isRec){ wasRecBeforeCall = false; startCameraAndRec(); } else { wasRecBeforeCall = false; stopCameraOnly(); } }
+function toggleDashcam(){
+  var du = document.getElementById('drUser').value.trim(), dc = document.getElementById('drContact').value.trim();
+  if(!du || !dc){ alert('録画スタート前に、ペンネーム（または匿名希望ボタン）と連絡先を入力してください'); return; }
+  lockUserName(du); syncProfile('contact', dc);
+  if(!isRec){ wasRecBeforeCall = false; startCameraAndRec(); } else { wasRecBeforeCall = false; stopCameraOnly(); }
+}
 function cancelAutoSend(){ clearTimeout(sendTimer); coolDown = false; document.getElementById('hudSensor').innerText = '🛡️ 送信キャンセル済（監視継続中）'; document.getElementById('drMsg').innerText = '✋ 自動送信をキャンセルしました'; }
-
 function fireTrigger(label){
   if(!isRec || coolDown) return; coolDown = true; setEco(false);
   document.getElementById('hudSensor').innerHTML = '🚨 ' + label + '！10秒後に自動送信 <button onclick="cancelAutoSend()" style="background:#fff;color:#dc2626;border:none;border-radius:4px;padding:2px 6px;font-weight:bold;margin-left:4px;">❌ キャンセル</button>';
