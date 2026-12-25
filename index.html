@@ -57,6 +57,21 @@
 </div>
 <div class="app">
   <div class="top"><h1>VideoCash 公式投稿＆ドラレコ</h1><p>動画投稿で毎日ポイント ＋ 使われる毎に報酬発生</p></div>
+    <style>
+    .vc-ticker-wrap { display:flex; align-items:center; background:linear-gradient(90deg,#1e293b,#0f172a); color:#fff; border-radius:8px; padding:5px 8px; margin:0 0 8px; overflow:hidden; font-size:12px; border:1px solid #334155; }
+    .vc-live-badge { background:#ef4444; color:#fff; font-weight:bold; font-size:10px; padding:2px 6px; border-radius:4px; margin-right:8px; white-space:nowrap; animation:vcPulse 2s infinite; }
+    @keyframes vcPulse { 0%,100%{opacity:1;} 50%{opacity:0.45;} }
+    .vc-ticker-box { flex:1; overflow:hidden; white-space:nowrap; }
+    .vc-ticker-text { display:inline-block; padding-left:100%; animation:vcScroll 18s linear infinite; font-weight:bold; color:#fde047; }
+    @keyframes vcScroll { 0%{transform:translateX(0);} 100%{transform:translateX(-100%);} }
+  </style>
+  <div class="vc-ticker-wrap">
+    <span class="vc-live-badge">LIVE</span>
+    <div class="vc-ticker-box">
+      <span id="vcTickerText" class="vc-ticker-text">🔥 今月の映像還元予算：100万円（残り枠あり！） ｜ 💰 TV・メディア採用で 1本20,000円〜 現金還元中！ ｜ 📱 あなたのドラレコが現金・アマギフに！</span>
+    </div>
+  </div>
+
   <div class="news-box">
         <div class="news-head"><span>📢 緊急撮影募集＆事故・天気速報</span><div><button onclick="manualRefresh()" id="refBtn" style="background:#059669;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:bold;margin-right:4px;cursor:pointer;">🔄 更新</button><button onclick="toggleChat()" style="background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:bold;cursor:pointer;">💬 チャット開閉</button></div></div>
     <div id="newsTicker">読み込み中...</div>
@@ -485,6 +500,23 @@ function sendInquiry(){
   var b = document.getElementById('inqBody').value.trim(); if(!b){ alert('お問い合わせ内容を入力してください'); return; }
   postApi({ action:'inquiry', userName:localStorage.getItem('vc_user')||'未登録', contact:document.getElementById('qContact').value||localStorage.getItem('vc_contact')||'未登録', subject:document.getElementById('inqSubj').value, body:b }, function(res){ alert(res.msg); document.getElementById('inqBody').value=''; });
 }
+  (function initVcStatsAndTicker() {
+    try {
+      var isFirst = !localStorage.getItem('vc_first_open_v1');
+      if (isFirst) localStorage.setItem('vc_first_open_v1', '1');
+      postApi({
+        action: isFirst ? 'first_open' : 'stats',
+        ua: navigator.userAgent
+      }, function(res) {
+        if (res && Number(res.totalPaid) >= 100000) {
+          var el = document.getElementById('vcTickerText');
+          if (el) {
+            el.textContent = '🏆 投稿者への累計報酬支払い総額：¥' + Number(res.totalPaid).toLocaleString() + ' 突破！ ｜ 💰 TV・メディア採用で 1本20,000円〜 現金還元中！ ｜ ⚡ 毎日投稿でポイント獲得！';
+          }
+        }
+      });
+    } catch (e) {}
+  })();
 </script>
 </body>
 </html>
