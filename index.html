@@ -73,7 +73,10 @@
   <div id="p0" class="box">
     <div class="dr-inputs">
       <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">⚠️ <b>車載ホルダーはカメラレンズが隠れないタイプ</b>をご使用ください<br>📱 横向き設置で広角撮影（縦置きでも横16:9録画）＋🔋充電接続推奨</div>
-      <input type="text" id="drUser" placeholder="ペンネーム（初回登録後に自動固定・変更不可）" onchange="lockUserName(this.value)" style="margin-bottom:6px;">
+    　<div style="display:flex;gap:6px;margin-bottom:6px;">
+      <input type="text" id="drUser" placeholder="ペンネーム（初回登録後に自動固定・変更不可）" onchange="lockUserName(this.value)" oninput="document.getElementById('userName').value=this.value" style="flex:1;margin:0;">
+      <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 10px;background:#475569;font-size:12px;white-space:nowrap;">🎭 匿名希望</button>
+    </div>
       <input type="text" id="drContact" placeholder="連絡先（メール/LINE・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
       <select id="gSens" style="margin-bottom:6px;">
         <option value="18">衝撃感度：標準（急ブレーキ・段差）</option>
@@ -105,15 +108,11 @@
       <option value="😂 おもしろ動画（ハプニング）">😂 おもしろ動画（ハプニング・珍事・動物・キッズ）</option>
     </select>
     <label>動画ファイル選択（スマホ撮影・既存ドラレコ動画）</label><input type="file" id="vFile" accept="video/*">
-    <label>ペンネーム（公開用・初回登録後に自動固定）</label><input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)">
-    <label>本名（非公開・本人確認＆著作権契約用・必須）</label><input type="text" id="regRealName" placeholder="例：山田 太郎（反社チェック・報酬受取時に照合）" oninput="syncProfile('realName',this.value)">
-    <label>生年月日（非公開・年齢確認＆本人確認用・必須）</label><input type="text" id="regBirth" placeholder="例：1985/05/10" oninput="syncProfile('birth',this.value)">
-    <label>連絡先・会員ID（非公開・必須）</label><input type="text" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
-    <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
-    <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
-    <label>GPS位置証明（任意）</label>
-    <div style="display:flex;gap:6px;align-items:center;">
-      <input type="text" id="gps" readonly placeholder="未取得" style="flex:1;">
+    <label>ペンネーム（公開用・初回登録後に自動固定）</label>
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)" oninput="document.getElementById('drUser').value=this.value" style="flex:1;margin:0;">
+      <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 10px;background:#475569;font-size:12px;white-space:nowrap;">🎭 匿名希望</button>
+    </div>
       <button type="button" class="btn-g" onclick="getGPS()" style="width:auto;margin-top:0;padding:10px 12px;white-space:nowrap;">📍 現在地GPSを取得</button>
     </div>
     <div style="font-size:11px;color:#dc2626;font-weight:bold;margin-top:8px;">
@@ -207,6 +206,7 @@ function loadSafe(k){
   }
   return v || '';
 }
+function setAnon(){ if(loadSafe('vc_user')) return; document.getElementById('drUser').value='匿名希望'; document.getElementById('userName').value='匿名希望'; }  
 function lockUserName(val){
   if(!val || !val.trim()) return;
   saveSafe('vc_user', val.trim());
