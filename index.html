@@ -456,14 +456,75 @@ function send(){
   var p = { action:'submit', postType:pt, userName:u, contact:ct, area:document.getElementById('area').value, genre:pt, memo:document.getElementById('memo').value, gps:document.getElementById('gps').value||'未取得', fileName:f?f.name:'', fileData:'' };
   if(f && f.size <= 40*1024*1024){ var r = new FileReader(); r.onload = function(e){ p.fileData = e.target.result; callApi(p); }; r.readAsDataURL(f); } else { callApi(p); }
 }
-function callApi(p){
-  postApi(p, function(res){
-    postApi({ action:'profile', contact:p.contact, realName:document.getElementById('regRealName').value.trim(), birthAge:document.getElementById('regBirth').value.trim(), fullAddr:'未登録', bankInfo:'未登録' }, function(){});
-    var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b style="color:#059669;font-size:15px;">✅ 投稿完了！次の動画を投稿できます</b><br><span style="font-size:12px;">受付ID: '+res.id+' ／ 獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b></span>';
-    document.getElementById('vFile').value = '';
-    var btn = document.getElementById('sBtn'); btn.disabled = false; btn.style.background = '#dc2626'; btn.innerText = '🚀 投稿完了！続けて次の動画を投稿する';
-  });
-}
+  function callApi(p){
+    var adDone = false, apiDone = false;
+    var ov = document.getElementById('vcAdOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'vcAdOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.96);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center;';
+      ov.innerHTML =
+        '<div style="max-width:420px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,0.5);">' +
+          '<div id="vcAdStatus" style="font-size:13px;font-weight:bold;color:#38bdf8;margin-bottom:6px;">🚀 高画質データを安全に転送中...（画面を閉じずにお待ちください）</div>' +
+          '<div style="width:100%;height:6px;background:#0f172a;border-radius:99px;overflow:hidden;margin-bottom:14px;">' +
+            '<div id="vcAdBar" style="width:0%;height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);transition:width 0.3s;"></div>' +
+          '</div>' +
+          '<div id="vcAdSlot" style="background:#0f172a;border:1px dashed #475569;border-radius:12px;padding:18px 12px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:12px;">' +
+            '<span style="font-size:10px;background:#334155;color:#cbd5e1;padding:2px 8px;border-radius:4px;margin-bottom:8px;">SPONSORED / AD SLOT</span>' +
+            '<div style="font-size:15px;font-weight:bold;color:#fde047;margin-bottom:6px;">📺 公式YouTube『VideoCashTV』で採用映像を公開中！</div>' +
+            '<div style="font-size:12px;color:#cbd5e1;line-height:1.5;">あなたの投稿映像がテレビ番組やニュースに採用されると、<br><b style="color:#fff;">1本 20,000円〜50,000円</b> のライセンス報酬が還元されます！</div>' +
+          '</div>' +
+          '<div id="vcAdTimer" style="font-size:13px;font-weight:bold;color:#94a3b8;">⏳ 広告視聴＆データ転送完了まであと <span id="vcSec">15</span> 秒...</div>' +
+        '</div>';
+      document.body.appendChild(ov);
+    }
+    ov.style.display = 'flex';
+    var sec = 15;
+    var secEl = document.getElementById('vcSec');
+    var barEl = document.getElementById('vcAdBar');
+    var stEl = document.getElementById('vcAdStatus');
+    if (secEl) secEl.textContent = sec;
+    if (barEl) barEl.style.width = '5%';
+
+    function checkFinish() {
+      if (adDone && apiDone) {
+        ov.style.display = 'none';
+        var rb = document.getElementById('resBox');
+        if (rb) {
+          rb.style.display = 'block';
+          rb.innerHTML = '<b style="color:#059669;font-size:15px;">✅ 投稿＆広告視聴完了！ポイント確定＆TV・メディア採用審査へ自動エントリーされました！</b>';
+        }
+        document.getElementById('vFile').value = '';
+        var btn = document.getElementById('sBtn');
+        if (btn) {
+          btn.disabled = false;
+          btn.style.background = '#dc2626';
+          btn.innerText = '🚀 広告を見て投稿完了＆ポイントを獲得する';
+        }
+      }
+    }
+
+    var timer = setInterval(function() {
+      sec--;
+      if (secEl) secEl.textContent = Math.max(0, sec);
+      if (barEl && !apiDone) barEl.style.width = Math.min(90, (15 - sec) * 6) + '%';
+      if (sec <= 0) {
+        clearInterval(timer);
+        adDone = true;
+        var tEl = document.getElementById('vcAdTimer');
+        if (tEl) tEl.textContent = apiDone ? '✨ 完了しました！' : '⏳ 動画データの最終保存中...まもなく完了します';
+        checkFinish();
+      }
+    }, 1000);
+
+    postApi(p, function(res){
+      postApi({ action:'profile', contact:p.contact, realName:document.getElementById('regRealName').value.trim(), birthAge:document.getElementById('regBirthAge').value.trim(), fullAddr:document.getElementById('regFullAddr').value.trim() }, function(){});
+      apiDone = true;
+      if (barEl) barEl.style.width = '100%';
+      if (stEl) stEl.textContent = '✅ サーバーへの動画データ転送が完了しました！';
+      checkFinish();
+    });
+  }
 function loadMyPage(){
   var c = document.getElementById('qContact').value; if(!c){ alert('連絡先を入力してください'); return; }
   postApi({ action:'mypage', contact:c }, function(r){
