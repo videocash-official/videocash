@@ -76,11 +76,11 @@
   <div id="p0" class="box">
     <div class="dr-inputs">
       <div style="font-size:10.5px;background:#eff6ff;color:#1e40af;padding:6px 8px;border-radius:6px;margin-bottom:6px;line-height:1.4;">⚠️ <b>車載ホルダーはカメラレンズが隠れないタイプ</b>をご使用ください<br>📱 横向き設置で広角撮影（縦置きでも横16:9録画）＋🔋充電接続推奨</div>
-    　<div style="display:flex;gap:6px;margin-bottom:6px;">
-      <input type="text" id="drUser" placeholder="ペンネーム（初回登録後に自動固定・変更不可）" onchange="lockUserName(this.value)" oninput="document.getElementById('userName').value=this.value" style="flex:1;margin:0;">
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <input type="text" id="drUser" placeholder="ペンネーム（録画スタート後に自動固定）" oninput="document.getElementById('userName').value=this.value" style="flex:1;margin:0;">
       <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
-      <input type="email" id="drContact" placeholder="登録ID（連絡先メール・1回入力で全タブ自動記憶）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
+    <input type="email" id="drContact" placeholder="登録ID（連絡先メール・初回確定後に自動固定）" oninput="syncProfile('contact',this.value)" style="margin-bottom:6px;">
       <select id="gSens" style="margin-bottom:6px;">
         <option value="18">衝撃感度：標準（急ブレーキ・段差）</option>
         <option value="13">衝撃感度：高感度（テスト用：軽く振る）</option>
@@ -111,14 +111,14 @@
       <option value="😂 おもしろ動画（ハプニング）">😂 おもしろ動画（ハプニング・珍事・動物・キッズ）</option>
     </select>
     <label>動画ファイル選択（スマホ撮影・既存ドラレコ動画）</label><input type="file" id="vFile" accept="video/*">
-    <label>ペンネーム（公開用・初回登録後に自動固定）</label>
+    <label>ペンネーム（公開用・初回確定後に自動固定）</label>
     <div style="display:flex;gap:6px;margin-bottom:6px;">
-      <input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)" oninput="document.getElementById('drUser').value=this.value" style="flex:1;margin:0;">
+      <input type="text" id="userName" placeholder="例：小山ドライバー" oninput="document.getElementById('drUser').value=this.value" style="flex:1;margin:0;">
       <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
     <label>本名（非公開・本人確認＆著作権契約用・必須）</label><input type="text" id="regRealName" placeholder="例：山田 太郎（反社チェック・報酬受取時に照合）" oninput="syncProfile('realName',this.value)">
     <label>生年月日（非公開・年齢確認＆本人確認用・必須）</label><input type="text" id="regBirth" placeholder="例：1985/05/10" oninput="syncProfile('birth',this.value)">
-    <label>登録ID（連絡先メール・1回入力で全タブ自動記憶）</label><input type="email" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
+    <label>登録ID（連絡先メール・初回確定後に自動固定）</label><input type="email" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
     <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
     <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
     <label>GPS位置証明（任意）</label>
@@ -229,14 +229,24 @@ function setAnon(){ if(loadSafe('vc_user')) return; document.getElementById('drU
 function lockUserName(val){
   if(!val || !val.trim()) return;
   saveSafe('vc_user', val.trim());
+  var ct = document.getElementById('contact').value.trim() || document.getElementById('drContact').value.trim();
+  if(ct) saveSafe('vc_contact_locked', ct);
   applyUserLock();
 }
 function applyUserLock(){
-  var locked = loadSafe('vc_user');
-  if(locked){
-    var d1 = document.getElementById('drUser'), d2 = document.getElementById('userName');
-    if(d1){ d1.value = locked; d1.readOnly = true; d1.style.background = '#e2e8f0'; }
-    if(d2){ d2.value = locked; d2.readOnly = true; d2.style.background = '#e2e8f0'; }
+  var lockedUser = loadSafe('vc_user');
+  if(lockedUser){
+    ['drUser','userName'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){ el.value = lockedUser; el.readOnly = true; el.style.background = '#e2e8f0'; }
+    });
+  }
+  var lockedId = loadSafe('vc_contact_locked');
+  if(lockedId){
+    ['drContact','contact','qContact'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){ el.value = lockedId; el.readOnly = true; el.style.background = '#e2e8f0'; }
+    });
   }
 }
 function syncProfile(type, val){
