@@ -193,29 +193,60 @@
 var GAS_URL = "https://script.google.com/macros/s/AKfycbyLEOYch0ma2mv4MiFRuSG7RWb5kRkEhp46hIha3Dz6VJ6mxzWgL4S6ueaCabJXecSl/exec";
 var stream=null, recorder=null, isRec=false, wasRecBeforeCall=false, curGps='未取得', curSpeedKmh=0, coolDown=false, timer=null, sendTimer=null, drawTimer=null, pendingReason='', mime='video/mp4', ext='mp4';
 
+function saveSafe(k, v){
+  if(!v) return;
+  try { localStorage.setItem(k, v); } catch(e){}
+  document.cookie = k + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/';
+}
+function loadSafe(k){
+  var v = '';
+  try { v = localStorage.getItem(k); } catch(e){}
+  if(!v){
+    var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)'));
+    if(m) v = decodeURIComponent(m[1]);
+  }
+  return v || '';
+}
 function lockUserName(val){
-  val = val.trim(); if(!val) return;
-  if(!localStorage.getItem('vc_user')){ localStorage.setItem('vc_user', val); }
+  if(!val || !val.trim()) return;
+  saveSafe('vc_user', val.trim());
   applyUserLock();
 }
 function applyUserLock(){
-  var locked = localStorage.getItem('vc_user');
+  var locked = loadSafe('vc_user');
   if(locked){
     var d1 = document.getElementById('drUser'), d2 = document.getElementById('userName');
-    d1.value = locked; d1.readOnly = true; d1.style.background = '#e2e8f0';
-    d2.value = locked; d2.readOnly = true; d2.style.background = '#e2e8f0';
+    if(d1){ d1.value = locked; d1.readOnly = true; d1.style.background = '#e2e8f0'; }
+    if(d2){ d2.value = locked; d2.readOnly = true; d2.style.background = '#e2e8f0'; }
   }
 }
 function syncProfile(type, val){
-  if(type === 'contact'){ localStorage.setItem('vc_contact', val); document.getElementById('drContact').value = val; document.getElementById('contact').value = val; document.getElementById('qContact').value = val; }
-  if(type === 'realName'){ localStorage.setItem('vc_realName', val); document.getElementById('regRealName').value = val; document.getElementById('pRealName').value = val; }
-  if(type === 'birth'){ localStorage.setItem('vc_birth', val); document.getElementById('regBirth').value = val; document.getElementById('pBirthAge').value = val; }
+  if(type === 'contact'){
+    saveSafe('vc_contact', val);
+    document.getElementById('drContact').value = val;
+    document.getElementById('contact').value = val;
+    document.getElementById('qContact').value = val;
+    if(val && val.indexOf('@') > 0) restoreFromServer(val);
+  }
+  if(type === 'realName'){ saveSafe('vc_realName', val); document.getElementById('regRealName').value = val; document.getElementById('pRealName').value = val; }
+  if(type === 'birth'){ saveSafe('vc_birth', val); document.getElementById('regBirth').value = val; document.getElementById('pBirthAge').value = val; }
+}
+function restoreFromServer(ct){
+  if(!ct) return;
+  postApi({ action:'mypage', contact:ct }, function(r){
+    if(r && r.found && r.user){
+      if(r.user.userName) lockUserName(r.user.userName);
+      if(r.user.realName && r.user.realName !== '未登録') syncProfile('realName', r.user.realName);
+      if(r.user.birthAge && r.user.birthAge !== '未登録') syncProfile('birth', r.user.birthAge);
+    }
+  });
 }
 window.onload = function(){
   applyUserLock();
-  if(localStorage.getItem('vc_contact')) syncProfile('contact', localStorage.getItem('vc_contact'));
-  if(localStorage.getItem('vc_realName')) syncProfile('realName', localStorage.getElementById('regRealName') ? localStorage.getItem('vc_realName') : '');
-  if(localStorage.getItem('vc_birth')) syncProfile('birth', localStorage.getItem('vc_birth'));
+  var ct = loadSafe('vc_contact');
+  if(ct){ syncProfile('contact', ct); }
+  if(loadSafe('vc_realName')) syncProfile('realName', loadSafe('vc_realName'));
+  if(loadSafe('vc_birth')) syncProfile('birth', loadSafe('vc_birth'));
   loadBoard();
 };
 function postApi(d, cb){
