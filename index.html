@@ -132,7 +132,7 @@
       <button type="button" onclick="setAnon()" style="width:auto;margin:0;padding:0 12px;background:#2563eb;color:#fff;font-weight:bold;border:none;border-radius:8px;font-size:12px;white-space:nowrap;cursor:pointer;">🎭 匿名希望</button>
     </div>
     <label>本名（非公開・本人確認＆著作権契約用・必須）</label><input type="text" id="regRealName" placeholder="例：山田 太郎（反社チェック・報酬受取時に照合）" oninput="syncProfile('realName',this.value)">
-    <label>生年月日（非公開・年齢確認＆本人確認用・必須）</label><input type="text" id="regBirth" placeholder="例：1985/05/10" oninput="syncProfile('birth',this.value)">
+    <label>生年月日（非公開・年齢確認＆本人確認用・必須）</label><input type="text" id="regBirth" placeholder="例：19900101 または 1990/01/01" oninput="syncProfile('birth',this.value)">
     <label>登録ID（連絡先メール・初回確定後に自動固定）</label><input type="email" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
     <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
     <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
@@ -168,8 +168,8 @@
         <b style="font-size:13px;color:#1e40af;">🏦 本人確認・振込先口座の入力（交換申請）</b>
         <div style="font-size:10.5px;color:#dc2626;margin-top:4px;line-height:1.4;">※ご登録の会員氏名と<b>同一名義の口座</b>のみお振込可能です。<br>※お振込時の銀行振込手数料は受取人（依頼者）様負担となります。</div>
         <input type="text" id="pRealName" placeholder="本名（漢字・口座名義と同一）" style="margin-top:6px;">
-        <input type="text" id="pKanaName" placeholder="口座名義（全角カタカナ・例：マツヤマ イサオ）" style="margin-top:6px;">
-        <input type="text" id="pBirthAge" placeholder="生年月日（例：1985/05/10）" style="margin-top:6px;">
+      　<input type="text" id="pKanaName" placeholder="口座名義（全角カタカナ・例：ヤマダ タロウ）" style="margin-top:6px;">
+        <input type="text" id="pBirthAge" placeholder="生年月日（例：19900101 または 1990/01/01）" style="margin-top:6px;">
         <input type="text" id="pFullAddr" placeholder="現住所（郵便番号・都道府県〜番地）" style="margin-top:6px;">
         <div style="display:flex;gap:6px;margin-top:6px;">
           <input type="text" id="pBankName" placeholder="銀行名（例：楽天銀行）" style="flex:1;">
