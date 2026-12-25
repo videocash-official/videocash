@@ -105,8 +105,10 @@
       <option value="😂 おもしろ動画（ハプニング）">😂 おもしろ動画（ハプニング・珍事・動物・キッズ）</option>
     </select>
     <label>動画ファイル選択（スマホ撮影・既存ドラレコ動画）</label><input type="file" id="vFile" accept="video/*">
-    <label>ペンネーム（初回登録後に自動固定・変更不可）</label><input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)">
-    <label>連絡先・会員ID（自動記憶）</label><input type="text" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
+    <label>ペンネーム（公開用・初回登録後に自動固定）</label><input type="text" id="userName" placeholder="例：小山ドライバー" onchange="lockUserName(this.value)">
+    <label>本名（非公開・本人確認＆著作権契約用・必須）</label><input type="text" id="regRealName" placeholder="例：山田 太郎（反社チェック・報酬受取時に照合）" oninput="syncProfile('realName',this.value)">
+    <label>生年月日（非公開・年齢確認＆本人確認用・必須）</label><input type="text" id="regBirth" placeholder="例：1985/05/10" oninput="syncProfile('birth',this.value)">
+    <label>連絡先・会員ID（非公開・必須）</label><input type="text" id="contact" placeholder="例：example@gmail.com" oninput="syncProfile('contact',this.value)">
     <label>撮影エリア</label><input type="text" id="area" placeholder="例：栃木県小山市">
     <label>状況メモ（いつ・どこで・何が起きたか）</label><textarea id="memo" rows="2"></textarea>
     <label>GPS位置証明（任意）</label>
@@ -115,8 +117,9 @@
       <button type="button" class="btn-g" onclick="getGPS()" style="width:auto;margin-top:0;padding:10px 12px;white-space:nowrap;">📍 現在地GPSを取得</button>
     </div>
     <div style="font-size:11px;color:#dc2626;font-weight:bold;margin-top:8px;">
-      <label><input type="checkbox" id="c1" style="width:auto;"> 自ら撮影した動画です（他人の転載ではありません）</label>
-      <label><input type="checkbox" id="c2" style="width:auto;"> 重複投稿禁止・報酬規約に同意します</label>
+      <label><input type="checkbox" id="c1" style="width:auto;"> 自ら撮影した未公開動画です（無断転載・再投稿ではありません）</label>
+      <label><input type="checkbox" id="c2" style="width:auto;"> 利用規約・著作権譲渡（5年間価値評価・アーカイブ継続）に同意します</label>
+      <label><input type="checkbox" id="c3" style="width:auto;"> 私は現在および将来にわたり反社会的勢力に該当しないことを表明・確約します</label>
     </div>
     <button id="sBtn" class="btn-r" onclick="send()">🚀 動画を送信してポイント＆報酬権利を獲得！</button>
     <div id="resBox" class="card" style="display:none;background:#ecfdf5;border-color:#059669;text-align:center;"></div>
@@ -174,6 +177,7 @@
             2.（著作権の譲渡）投稿完了をもって、当該投稿動画に関する著作権（著作権法第27条および第28条の権利を含む）は運営会社（NEXT VISION株式会社）へ譲渡されるものとし、当サービスは独占的な編集・放送・配信・アーカイブ販売等の利用権を永続的に有するものとします。<br>
             3.（価値の経年推移と報酬還元）映像の報道・商業的価値は<b>撮影日時から5年間</b>をかけて緩やかに逓減し、5年経過後もアーカイブ素材として継続活用されます。テレビ局・配信メディア等への採用・販売実績に応じて所定の報酬（ポイント）を還元し、保有5,000pt以上から交換申請が可能です。振込口座は会員本名と同一名義に限り、銀行振込手数料は受取人様負担とします。<br>
             4.（ペンネーム固定）なりすまし防止のため初回登録後のペンネームは自動ロックされ、変更は本フォームからの運営審査制とします。<br><br>
+            5.（反社会的勢力の排除）投稿者は、現在および将来にわたり暴力団、暴力団員、暴力団関係企業その他の反社会的勢力に該当しないことを表明・確約するものとし、違反が判明した場合は何らの催告なく契約解除・登録抹消および報酬支払いの停止を行うものとします。<br><br>
             <b>【プライバシーポリシー】</b><br>
             取得した個人情報（氏名・生年月日・住所・振込口座・連絡先・GPS位置情報）は、本人確認、報酬振込、撮影状況の裏付け確認、緊急撮影募集・採用連絡の目的にのみ利用し、法令に基づく場合を除き第三者へ提供しません。退会・登録データ削除申請があった場合は、未払い報酬の精算完了後に登録個人情報を速やかに削除いたします（なお、譲渡済みの投稿動画に関する運営会社の権利は退会後も存続します）。
           </div>
@@ -204,10 +208,14 @@ function applyUserLock(){
 }
 function syncProfile(type, val){
   if(type === 'contact'){ localStorage.setItem('vc_contact', val); document.getElementById('drContact').value = val; document.getElementById('contact').value = val; document.getElementById('qContact').value = val; }
+  if(type === 'realName'){ localStorage.setItem('vc_realName', val); document.getElementById('regRealName').value = val; document.getElementById('pRealName').value = val; }
+  if(type === 'birth'){ localStorage.setItem('vc_birth', val); document.getElementById('regBirth').value = val; document.getElementById('pBirthAge').value = val; }
 }
 window.onload = function(){
   applyUserLock();
   if(localStorage.getItem('vc_contact')) syncProfile('contact', localStorage.getItem('vc_contact'));
+  if(localStorage.getItem('vc_realName')) syncProfile('realName', localStorage.getElementById('regRealName') ? localStorage.getItem('vc_realName') : '');
+  if(localStorage.getItem('vc_birth')) syncProfile('birth', localStorage.getItem('vc_birth'));
   loadBoard();
 };
 function postApi(d, cb){
@@ -358,14 +366,20 @@ function uploadVideo(reason, blob){
 
 function getGPS(){ navigator.geolocation.getCurrentPosition(function(p){ document.getElementById('gps').value = p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5); }); }
 function send(){
-  var f = document.getElementById('vFile').files[0], u = document.getElementById('userName').value, ct = document.getElementById('contact').value, pt = document.getElementById('postType').value;
-  if(!u || !ct || !document.getElementById('c1').checked || !document.getElementById('c2').checked){ alert('必須項目と同意チェックを入れてください'); return; }
-  syncProfile('user', u); syncProfile('contact', ct);
+  var f = document.getElementById('vFile').files[0], u = document.getElementById('userName').value.trim(), rn = document.getElementById('regRealName').value.trim(), bd = document.getElementById('regBirth').value.trim(), ct = document.getElementById('contact').value.trim(), pt = document.getElementById('postType').value;
+  if(!u || !rn || !bd || !ct || !document.getElementById('c1').checked || !document.getElementById('c2').checked || !document.getElementById('c3').checked){ alert('ペンネーム・本名・生年月日・連絡先および3つの同意チェック（反社排除含む）をすべて入力してください'); return; }
+  lockUserName(u); syncProfile('contact', ct); syncProfile('realName', rn); syncProfile('birth', bd);
   var btn = document.getElementById('sBtn'); btn.disabled = true; btn.innerText = '送信中...';
   var p = { action:'submit', postType:pt, userName:u, contact:ct, area:document.getElementById('area').value, genre:pt, memo:document.getElementById('memo').value, gps:document.getElementById('gps').value||'未取得', fileName:f?f.name:'', fileData:'' };
   if(f && f.size <= 40*1024*1024){ var r = new FileReader(); r.onload = function(e){ p.fileData = e.target.result; callApi(p); }; r.readAsDataURL(f); } else { callApi(p); }
 }
-function callApi(p){ postApi(p, function(res){ var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b>🎉 投稿完了！(ID:'+res.id+')</b><br>獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b>'; document.getElementById('sBtn').disabled=false; document.getElementById('sBtn').innerText='🚀 続けて投稿する'; }); }
+function callApi(p){
+  postApi(p, function(res){
+    postApi({ action:'profile', contact:p.contact, realName:document.getElementById('regRealName').value.trim(), birthAge:document.getElementById('regBirth').value.trim(), fullAddr:'未登録', bankInfo:'未登録' }, function(){});
+    var rb = document.getElementById('resBox'); rb.style.display='block'; rb.innerHTML='<b>🎉 投稿完了！(ID:'+res.id+')</b><br>獲得: +'+res.earn+'pt ／ 合計: <b>'+res.totalPts+'pt</b>';
+    document.getElementById('sBtn').disabled=false; document.getElementById('sBtn').innerText='🚀 続けて投稿する';
+  });
+}
 function loadMyPage(){
   var c = document.getElementById('qContact').value; if(!c){ alert('連絡先を入力してください'); return; }
   postApi({ action:'mypage', contact:c }, function(r){
