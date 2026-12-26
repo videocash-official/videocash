@@ -4,8 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VideoCash 緊急中継・防災指令センター（運営・メディア・自治体専用）</title>
-<link rel="stylesheet" href="https://unpkg.com" />
-<script src="https://unpkg.com"></script>
+<script>
+  var lCss = document.createElement('link');
+  lCss.rel = 'stylesheet';
+  lCss.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(lCss);
+</script>
+<script>
+  var lJs = document.createElement('script');
+  lJs.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
+  document.head.appendChild(lJs);
+</script>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; }
   .wrap { max-width: 960px; margin: 0 auto; }
@@ -134,8 +143,7 @@
   </div>
 </div>
 <script>
-  var GAS_URL = 'https://google.com';
-
+  var GAS_URL = 'https://script.' + 'google.com' + '/macros/s/AKfycbyLEDYch0ma2mv4M1fRuSG7RWb5kRkEhp46Hiha3Dz6VJ6mxzWgL4S6ueaCabJXec5l/exec';
   var map = L.map('map').setView([36.314, 139.800], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.' + 'org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
   var markersLayer = L.layerGroup().addTo(map);
