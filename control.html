@@ -1,1 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoCash 緊急中継・防災指令センター（運営・メディア・自治体専用）</title>
+<link rel="stylesheet" href="https://unpkg.com" />
+<script src="https://unpkg.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:720px){ .grid2 { grid-template-columns: 1fr; } }
+  input, select, textarea { width: 100%; box-sizing: border-box; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 9px; font-size: 13px; margin-top: 4px; }
+  label { display: block; font-size: 12px; color: #94a3b8; margin-top: 8px; font-weight: bold; }
+  .btn { border: none; border-radius: 8px; padding: 11px 16px; font-weight: bold; cursor: pointer; font-size: 13px; color: #fff; }
+  .btn-red { background: #dc2626; width: 100%; font-size: 14px; margin-top: 12px; }
+  .btn-blue { background: #2563eb; }
+  .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; }
+  .btn-sm.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  #map { height: 340px; width: 100%; border-radius: 10px; border: 1px solid #475569; margin-top: 8px; z-index: 1; }
+  @keyframes flashRed { 0%,100%{background:#dc2626;} 50%{background:#7f1d1d;} }
+  .alarm-banner { display: none; animation: flashRed 0.7s infinite; color: #fff; padding: 14px; border-radius: 10px; font-weight: bold; text-align: center; margin-bottom: 12px; border: 2px solid #fef08a; }
+  .offer-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12.5px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="alarmBanner" class="alarm-banner">
+    🚨 緊急通知：新しい中継オファーまたはライブ配信が開始されました！
+    <button onclick="stopAlarm()" style="margin-left:12px;background:#fff;color:#dc2626;border:none;padding:4px 12px;border-radius:6px;font-weight:bold;cursor:pointer;">確認してアラーム停止</button>
+  </div>
 
+  <div class="header">
+    <div>
+      <div style="font-size:16px;font-weight:bold;color:#38bdf8;">📡 VideoCash 緊急生中継・防災指令センター</div>
+      <div style="font-size:11px;color:#94a3b8;">運営本部・報道メディア・自治体防災課 共通指令システム</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn btn-blue" onclick="refreshDashboard()">🔄 最新状態に更新</button>
+    </div>
+  </div>
+
+  <div class="card" style="background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#3b82f6;">
+    <div style="font-size:13px;font-weight:bold;color:#60a5fa;margin-bottom:4px;">💼 メディア・自治体向け 2本立て料金プラン（契約アカウント連携）</div>
+    <div style="font-size:12px;color:#cbd5e1;line-height:1.5;">
+      ① <b>月額サブスクリプション（基本利用料）</b>：指令システム常時アクセス・撮影者リアルタイムGPSマップ監視・アーカイブ優先利用権<br>
+      ② <b>スポット中継料（従量課金）</b>：1中継成立ごとの都度課金（現場撮影者への特別中継報酬・100pt還元原資を含みます）
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div style="font-weight:bold;font-size:14px;color:#f8fafc;">🗺️ 待機中撮影者マップ（ランク・実績・装備）</div>
+      <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;">
+        <button class="btn-sm active" id="fltAll" onclick="setMapFilter('ALL',this)">すべて表示</button>
+        <button class="btn-sm" id="fltHigh" onclick="setMapFilter('HIGH',this)">🥇 ゴールド・ダイヤのみ</button>
+        <button class="btn-sm" id="fltExp" onclick="setMapFilter('EXP',this)">📡 中継経験者のみ</button>
+      </div>
+      <div id="map"></div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">※ピンをタップすると「ペンネーム・ランク・中継実績・装備」が表示され、直接ピンポイント指名できます。地図をクリックすると中心座標を自動入力します。</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:bold;font-size:14px;color:#f8fafc;">🚨 緊急生中継オファー発信フォーム</div>
+      <label>依頼元区分（請求・契約先）</label>
+      <select id="cClientType">
+        <option value="VideoCash運営本部">VideoCash 運営本部（自社指令）</option>
+        <option value="テレビ局・報道機関（サブスク＋スポット）">テレビ局・報道機関（スポット中継課金）</option>
+        <option value="自治体・防災機関（防災DXプラン）">自治体・防災機関（スポット中継課金）</option>
+      </select>
+
+      <label>募集モードの選択</label>
+      <select id="cMode" onchange="toggleModeUI()">
+        <option value="AREA">モードA：エリア一斉募集（半径指定・早い者勝ち定員ロック）</option>
+        <option value="DIRECT">モードB：個人ピンポイント指名（マップから撮影者を選択）</option>
+      </select>
+
+      <div id="areaModeBox">
+        <label>対象エリア名（例：栃木県小山市・国道4号付近）</label>
+        <input type="text" id="cArea" placeholder="例：栃木県小山市駅東通り周辺">
+        <div class="grid2" style="gap:8px;">
+          <div>
+            <label>中心GPS（地図タップで自動入力）</label>
+            <input type="text" id="cCenterGps" placeholder="36.314,139.800">
+          </div>
+          <div>
+            <label>通知半径・募集定員</label>
+            <div style="display:flex;gap:4px;">
+              <select id="cRadius">
+                <option value="3">半径 3km</option>
+                <option value="5" selected>半径 5km</option>
+                <option value="10">半径 10km</option>
+                <option value="30">半径 30km</option>
+                <option value="9999">全国一斉</option>
+              </select>
+              <select id="cLimit">
+                <option value="1" selected>定員 1名</option>
+                <option value="2">定員 2名</option>
+                <option value="3">定員 3名</option>
+                <option value="99">無制限</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="directModeBox" style="display:none;">
+        <label>指名対象 撮影者ID（左のマップから選択）</label>
+        <input type="text" id="cTargetId" placeholder="マップ上のピンから「指名する」を押すと自動入力">
+        <div id="cTargetLabel" style="font-size:11.5px;color:#38bdf8;margin-top:4px;">未選択</div>
+      </div>
+
+      <label>依頼内容・撮影してほしい状況</label>
+      <textarea id="cDesc" rows="2" placeholder="例：道路の冠水状況や信号機の停電状況を安全な場所から30秒〜1分ほど生中継してください"></textarea>
+
+      <label>撮影者への特別中継報酬（円）※別途100pt自動付与</label>
+      <input type="number" id="cReward" value="3000" step="500">
+
+      <label style="display:flex;align-items:center;gap:6px;color:#fbbf24;margin-top:10px;">
+        <input type="checkbox" id="cFeeAgree" style="width:auto;"> 契約プランに基づくスポット中継料の発生を確認しました
+      </label>
+
+      <button class="btn btn-red" onclick="sendRelayOffer()">🚨 緊急生中継オファーを一斉発信する</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:bold;font-size:14px;color:#f8fafc;">📺 現在の緊急オファー状況 ＆ ライブ配信受信モニター</div>
+    <div id="offerList" style="margin-top:6px;color:#94a3b8;font-size:12.5px;">読み込み中...</div>
+  </div>
+</div>
+<script>
+  var GAS_URL = 'https://google.com';
+
+  var map = L.map('map').setView([36.314, 139.800], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.' + 'org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+  var markersLayer = L.layerGroup().addTo(map);
+  var allPhotographers = [];
+  var currentFilter = 'ALL';
+  var lastOfferCount = -1;
+  var alarmTimer = null;
+
+  map.on('click', function(e) {
+    document.getElementById('cCenterGps').value = e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5);
+  });
+
+  function toggleModeUI() {
+    var m = document.getElementById('cMode').value;
+    document.getElementById('areaModeBox').style.display = (m === 'AREA') ? 'block' : 'none';
+    document.getElementById('directModeBox').style.display = (m === 'DIRECT') ? 'block' : 'none';
+  }
+
+  function setMapFilter(flt, btn) {
+    currentFilter = flt;
+    document.querySelectorAll('.btn-sm').forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    renderMapMarkers();
+  }
+
+  function selectDirectPhotographer(id, name, rank) {
+    document.getElementById('cMode').value = 'DIRECT';
+    toggleModeUI();
+    document.getElementById('cTargetId').value = id;
+    document.getElementById('cTargetLabel').textContent = '指名中：' + name + ' 様（' + rank + '会員）';
+  }
+
+  function renderMapMarkers() {
+    markersLayer.clearLayers();
+    allPhotographers.forEach(function(p) {
+      if (currentFilter === 'HIGH' && p.rank !== 'ゴールド' && p.rank !== 'ダイヤモンド') return;
+      if (currentFilter === 'EXP' && (p.relayCount || 0) < 1) return;
+      var parts = String(p.gps).split(',');
+      if (parts.length !== 2) return;
+      var iconEmoji = (p.rank === 'ダイヤモンド') ? '💎' : (p.rank === 'ゴールド') ? '👑' : (p.rank === 'シルバー') ? '🥈' : '🚗';
+      var divIcon = L.divIcon({
+        html: '<div style="background:#1e293b;color:#fff;border:2px solid #facc15;border-radius:99px;padding:2px 6px;font-size:12px;font-weight:bold;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.5);">' + iconEmoji + ' ' + p.name + '</div>',
+        className: ''
+      });
+      var m = L.marker([Number(parts[0]), Number(parts[1])], { icon: divIcon }).addTo(markersLayer);
+      var popupHtml = '<div style="color:#0f172a;font-size:12px;line-height:1.5;">' +
+        '<b>' + iconEmoji + ' ' + p.rank + '会員：' + p.name + ' さん</b><br>' +
+        '📡 生中継実績：<b>' + (p.relayCount || 0) + '回</b><br>' +
+        '🔧 装備：' + (p.gear || '標準スマホ') + '<br>' +
+        '<button onclick="selectDirectPhotographer(\'' + p.id + '\',\'' + p.name + '\',\'' + p.rank + '\')" style="margin-top:6px;width:100%;background:#dc2626;color:#fff;border:none;padding:6px;border-radius:6px;font-weight:bold;cursor:pointer;">🎯 この人にピンポイント指名する</button>' +
+        '</div>';
+      m.bindPopup(popupHtml);
+    });
+  }
+
+  function triggerControlAlarm() {
+    document.getElementById('alarmBanner').style.display = 'block';
+    if (alarmTimer) return;
+    alarmTimer = setInterval(function() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.frequency.value = 980; gain.gain.value = 0.2;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }, 1200);
+  }
+
+  function stopAlarm() {
+    document.getElementById('alarmBanner').style.display = 'none';
+    if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+  }
+
+  function sendRelayOffer() {
+    if (!document.getElementById('cFeeAgree').checked) { alert('スポット中継料の発生確認チェックを入れてください。'); return; }
+    var mode = document.getElementById('cMode').value;
+    var desc = document.getElementById('cDesc').value.trim();
+    if (!desc) { alert('依頼内容を入力してください。'); return; }
+    var payload = {
+      action: 'create_relay',
+      clientType: document.getElementById('cClientType').value,
+      mode: mode,
+      area: (mode === 'DIRECT') ? document.getElementById('cTargetLabel').textContent : (document.getElementById('cArea').value.trim() || '全国一斉'),
+      centerGps: document.getElementById('cCenterGps').value.trim(),
+      radius: document.getElementById('cRadius').value,
+      limit: document.getElementById('cLimit').value,
+      targetId: document.getElementById('cTargetId').value.trim(),
+      desc: desc,
+      reward: document.getElementById('cReward').value
+    };
+    fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok) {
+          alert('🚨 緊急生中継オファーを発信しました！（ID: ' + res.offerId + '）');
+          document.getElementById('cDesc').value = '';
+          refreshDashboard();
+        }
+      });
+  }
+
+  function refreshDashboard() {
+    if (GAS_URL.indexOf('http') !== 0) return;
+    fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'get_control_data' }) })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res || !res.ok) return;
+        allPhotographers = res.photographers || [];
+        renderMapMarkers();
+        var list = document.getElementById('offerList');
+        var offers = res.offers || [];
+        if (lastOfferCount !== -1 && offers.length > lastOfferCount) triggerControlAlarm();
+        lastOfferCount = offers.length;
+        if (offers.length === 0) { list.innerHTML = '現在発令中の緊急オファーはありません。'; return; }
+        list.innerHTML = offers.map(function(o) {
+          var stBadge = (o.status === 'OPEN') ? '<span class="badge" style="background:#dc2626;color:#fff;">募集中 (' + o.accepted + '/' + o.limit + '名)</span>' : '<span class="badge" style="background:#059669;color:#fff;">定員到達・中継中</span>';
+          var streamHtml = '';
+          if (o.streams) {
+            streamHtml = '<div style="margin-top:8px;padding:8px;background:#1e293b;border:1px solid #10b981;border-radius:6px;">' +
+              '<b style="color:#34d399;">🔴 受信中のライブ中継：</b> ' + o.streams + '</div>';
+          }
+          return '<div class="offer-item">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;"><b>[' + o.id + '] ' + o.area + '</b>' + stBadge + '</div>' +
+            '<div style="color:#cbd5e1;margin-top:4px;">依頼元：' + o.client + ' ｜ 報酬：¥' + Number(o.reward).toLocaleString() + '＋100pt</div>' +
+            '<div style="color:#94a3b8;margin-top:2px;">内容：' + o.desc + '</div>' + streamHtml + '</div>';
+        }).join('');
+      });
+  }
+
+  refreshDashboard();
+  setInterval(refreshDashboard, 15000);
+</script>
+</body>
+</html>
