@@ -83,10 +83,17 @@
       <div id="chatLogs"></div>
     </div>
   </div>
+  <style>
+    @keyframes vcUrgentBlink { 0%,100%{background:#dc2626;color:#fff;} 50%{background:#facc15;color:#111;} }
+    .tab-urgent { animation: vcUrgentBlink 0.9s infinite !important; font-weight:bold !important; }
+    .tabs { display:grid !important; grid-template-columns:repeat(4,1fr) !important; gap:4px !important; }
+    .tabs .tab { padding:8px 2px !important; font-size:11px !important; line-height:1.25 !important; }
+  </style>
   <div class="tabs">
-    <button class="tab active" onclick="sw(0)">🚗 自動検知ドラレコ</button>
-    <button class="tab" onclick="sw(1)">📹 スクープ投稿</button>
-    <button class="tab" onclick="sw(2)">👤 マイページ</button>
+    <button id="tabBtn0" class="tab active" onclick="sw(0)">🚗 ドラレコ<br><span style="font-size:10px;">2pt</span></button>
+    <button id="tabBtn1" class="tab" onclick="sw(1)">📹 スクープ<br><span style="font-size:10px;">20pt</span></button>
+    <button id="tabBtn2" class="tab" onclick="sw(2)">📡 緊急生中継<br><span style="font-size:10px;color:#ef4444;font-weight:bold;">100pt</span></button>
+    <button id="tabBtn3" class="tab" onclick="sw(3)">👤 マイページ<br><span style="font-size:10px;">報酬・設定</span></button>
   </div>
   <div id="p0" class="box">
     <div class="dr-inputs">
@@ -151,19 +158,57 @@
   </div>
 
   <div id="p2" class="box" style="display:none;">
+    <div id="relayOfferCard" class="card" style="border:2px solid #ef4444;background:#fef2f2;display:none;">
+      <div style="font-weight:bold;color:#dc2626;font-size:14px;">🚨【緊急生中継オファー受信中！】</div>
+      <div id="relayOfferDetail" style="font-size:12.5px;margin:6px 0;line-height:1.5;color:#1f2937;"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button type="button" onclick="handleRelayChoice(true)" style="flex:1;background:#059669;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:13px;">🟢 中継に応じる（停車中）</button>
+        <button type="button" onclick="handleRelayChoice(false)" style="flex:1;background:#64748b;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:13px;">⚪ 中継できない</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:bold;font-size:14px;color:#1e293b;margin-bottom:6px;">📡 緊急リアルタイム生中継（100pt＋中継報酬）</div>
+      <div style="font-size:11.5px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:8px;border-radius:6px;margin-bottom:10px;">
+        ⚠️ <b>安全遵守：</b>運転中の操作は厳禁です。必ず安全な場所に停車してから開始してください。
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:bold;color:#dc2626;margin-bottom:10px;">
+        <input type="checkbox" id="relaySafeCheck" style="width:auto;"> 安全な場所に停車しており、運転中の操作ではありません
+      </label>
+      <button type="button" onclick="startLiveRelayStream()" class="btn-r" style="background:#dc2626;">📡 今すぐ生中継カメラを起動する（100pt）</button>
+      <div id="relayStreamBox" style="display:none;margin-top:10px;">
+        <div style="font-size:12px;font-weight:bold;color:#059669;margin-bottom:6px;">🔴 ライブ配信接続中！カメラを現場に向けてください</div>
+        <iframe id="vdoFrame" allow="camera;microphone;fullscreen;display-capture;autoplay" style="width:100%;height:340px;border:2px solid #dc2626;border-radius:10px;background:#000;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="p3" class="box" style="display:none;">
     <label>登録ID（連絡先メール・全タブ自動連動）</label>
     <input type="email" id="qContact" placeholder="登録済みのメールアドレスを入力" oninput="syncProfile('contact',this.value)">
-    <button class="btn-g" onclick="loadMyPage()">🔓 マイページを更新・表示する</button>
+    <button class="btn-g" onclick="loadMyPage()">🔄 マイページを更新・表示する</button>
     <div id="myDash" style="display:none;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;"><b id="mName"></b><span id="mRank" class="rank-badge"></span></div>
-        <div class="grid2"><div class="stat"><span>保有ポイント</span><b id="mPts">0 pt</b></div><div class="stat" style="background:#fffbeb;"><span>累計報酬（振込済）</span><b id="mRoy" style="color:#d97706;">¥0</b></div></div>
+        <div class="grid2"><div class="stat"><span>保有ポイント</span><b id="mPts">0 pt</b></div><div class="stat" style="background:#fffbeb;"><span>累計採用報酬</span><b id="mPaid" style="color:#d97706;">¥0</b></div></div>
+        <div class="grid2" style="margin-top:6px;">
+          <div class="stat" style="background:#ecfdf5;border:1px solid #10b981;"><span>📡 中継報酬合計</span><b id="mRelayPaid" style="color:#059669;">¥0</b></div>
+          <div class="stat" style="background:#eff6ff;border:1px solid #3b82f6;"><span>🎥 生中継実績</span><b id="mRelayCount" style="color:#1d4ed8;">0回</b></div>
+        </div>
+        <div style="margin-top:8px;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:11.5px;">
+          <b>🔧 撮影装備タグ（依頼側マップに表示・任意）</b>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+            <label style="width:auto;"><input type="checkbox" class="vcGear" value="高画質4K" style="width:auto;"> 高画質4K</label>
+            <label style="width:auto;"><input type="checkbox" class="vcGear" value="スマホ固定台/三脚" style="width:auto;"> 固定台/三脚</label>
+            <label style="width:auto;"><input type="checkbox" class="vcGear" value="モバイルバッテリー" style="width:auto;"> バッテリー搭載</label>
+          </div>
+        </div>
         <div style="font-size:10.5px;color:#64748b;margin-top:6px;">※交換申請は <b>5,000pt以上</b> から可能です（銀行振込手数料は受取人様負担となります）</div>
         <div style="margin-top:8px;display:flex;gap:6px;">
           <select id="exMethod" style="flex:1;padding:6px;font-size:13px;"><option>銀行振込 5,000円〜</option><option>Amazonギフト券 5,000円分〜</option></select>
-          <button onclick="openExchangeBox()" style="background:#1d4ed8;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">交換申請へ進む</button>
+          <button onclick="openExchangeBox()" style="background:#1d4ed8;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;">交換申請</button>
         </div>
       </div>
+
       <div id="bankCard" class="card" style="display:none;border-color:#1d4ed8;background:#eff6ff;">
         <b style="font-size:13px;color:#1e40af;">🏦 本人確認・振込先口座の入力（交換申請）</b>
         <div style="font-size:10.5px;color:#dc2626;margin-top:4px;line-height:1.4;">※ご登録の会員氏名と<b>同一名義の口座</b>のみお振込可能です。<br>※お振込時の銀行振込手数料は受取人（依頼者）様負担となります。</div>
@@ -578,6 +623,100 @@ function sendInquiry(){
       });
     } catch (e) {}
   })();
+  var currentActiveOffer = null, declinedOfferIds = {}, myLat = null, myLon = null;
+  function sw(n) {
+    for (var i = 0; i < 4; i++) {
+      var box = document.getElementById('p' + i), btn = document.getElementById('tabBtn' + i);
+      if (box) box.style.display = (i === n) ? 'block' : 'none';
+      if (btn) { if (i === n) btn.classList.add('active'); else btn.classList.remove('active'); }
+    }
+    if (n === 3 && typeof loadMyPage === 'function') loadMyPage();
+  }
+  function playUrgentChime() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1174, 880, 1174].forEach(function(freq, idx) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.frequency.value = freq; gain.gain.value = 0.15;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.18); osc.stop(ctx.currentTime + idx * 0.18 + 0.15);
+      });
+    } catch (e) {}
+  }
+  function showUrgentRelayAlert(offer) {
+    if (!offer || declinedOfferIds[offer.offerId]) return;
+    currentActiveOffer = offer;
+    var tab2 = document.getElementById('tabBtn2');
+    if (tab2) tab2.classList.add('tab-urgent');
+    var card = document.getElementById('relayOfferCard'), det = document.getElementById('relayOfferDetail');
+    if (card && det) {
+      card.style.display = 'block';
+      det.innerHTML = '<b>対象エリア：</b>' + offer.area + (offer.dist ? '（約' + offer.dist + '）' : '') + '<br><b>依頼内容：</b>' + offer.desc + '<br><b>報酬：</b><span style="color:#dc2626;font-weight:bold;">100pt ＋ ¥' + Number(offer.reward).toLocaleString() + '</span>';
+    }
+    if (!document.getElementById('vcUrgentModal')) {
+      playUrgentChime();
+      var m = document.createElement('div');
+      m.id = 'vcUrgentModal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;';
+      m.innerHTML = '<div style="max-width:400px;width:100%;background:#fff;border:4px solid #dc2626;border-radius:16px;padding:18px;text-align:center;">' +
+        '<div style="background:#dc2626;color:#fff;font-weight:bold;padding:6px;border-radius:8px;font-size:14px;margin-bottom:10px;">🚨 緊急生中継オファー到着！</div>' +
+        '<div style="font-size:13px;color:#1e293b;text-align:left;line-height:1.5;margin-bottom:14px;"><b>エリア：</b>' + offer.area + '<br><b>内容：</b>' + offer.desc + '<br><b>報酬：</b>100pt ＋ ¥' + Number(offer.reward).toLocaleString() + '</div>' +
+        '<div style="display:flex;gap:8px;"><button onclick="handleRelayChoice(true)" style="flex:1;background:#059669;color:#fff;border:none;padding:12px 6px;border-radius:8px;font-weight:bold;">🟢 中継に応じる</button><button onclick="handleRelayChoice(false)" style="flex:1;background:#64748b;color:#fff;border:none;padding:12px 6px;border-radius:8px;font-weight:bold;">⚪ 中継できない</button></div></div>';
+      document.body.appendChild(m);
+    }
+  }
+  function handleRelayChoice(isAccept) {
+    var m = document.getElementById('vcUrgentModal'); if (m) m.remove();
+    var tab2 = document.getElementById('tabBtn2'); if (tab2) tab2.classList.remove('tab-urgent');
+    if (!currentActiveOffer) return;
+    if (!isAccept) {
+      declinedOfferIds[currentActiveOffer.offerId] = true;
+      var card = document.getElementById('relayOfferCard'); if (card) card.style.display = 'none';
+      postApi({ action: 'respond_relay', offerId: currentActiveOffer.offerId, accept: false }, function(){});
+      return;
+    }
+    sw(2);
+    var chk = document.getElementById('relaySafeCheck'); if (chk) chk.checked = true;
+    startLiveRelayStream();
+  }
+  function startLiveRelayStream() {
+    var chk = document.getElementById('relaySafeCheck');
+    if (!chk || !chk.checked) { alert('必ず安全な場所に停車したうえでチェックを入れてください。'); return; }
+    var roomId = 'vc' + Date.now().toString(36);
+    var viewUrl = 'https://vdo.' + 'ninja/?view=' + roomId;
+    var pushUrl = 'https://vdo.' + 'ninja/?push=' + roomId + '&webcam&autostart';
+    var uName = (document.getElementById('drUser') && document.getElementById('drUser').value.trim()) || '現場ドライバー';
+    var contact = (document.getElementById('drContact') && document.getElementById('drContact').value.trim()) || '未登録';
+    if (currentActiveOffer) {
+      postApi({ action: 'respond_relay', offerId: currentActiveOffer.offerId, accept: true, userName: uName, streamUrl: viewUrl }, function(res) { if (res && !res.ok) alert(res.msg); });
+    }
+    postApi({ action: 'submit', postType: '緊急生中継', userName: uName, contact: contact, gps: (myLat && myLon) ? (myLat + ',' + myLon) : '', genre: '緊急生中継', memo: 'ライブ配信URL: ' + viewUrl }, function(){});
+    var box = document.getElementById('relayStreamBox'), frm = document.getElementById('vdoFrame');
+    if (box && frm) { box.style.display = 'block'; frm.src = pushUrl; }
+  }
+  setInterval(function() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        myLat = pos.coords.latitude; myLon = pos.coords.longitude;
+        var ct = (document.getElementById('drContact') && document.getElementById('drContact').value.trim()) || (document.getElementById('qContact') && document.getElementById('qContact').value.trim()) || '';
+        if (ct) postApi({ action: 'heartbeat', contact: ct, gps: myLat + ',' + myLon }, function(){});
+        postApi({ action: 'board', lat: myLat, lon: myLon, contact: ct }, function(res) { if (res && res.activeOffer) showUrgentRelayAlert(res.activeOffer); });
+      }, function(){}, { enableHighAccuracy: false, timeout: 5000 });
+    }
+  }, 30000);
+  var origLoadMyPage = window.loadMyPage;
+  if (typeof origLoadMyPage === 'function') {
+    window.loadMyPage = function() {
+      origLoadMyPage();
+      var ct = document.getElementById('qContact').value.trim();
+      if (ct) postApi({ action: 'mypage', contact: ct }, function(res) {
+        if (res && res.found && res.user) {
+          if (document.getElementById('mRelayPaid')) document.getElementById('mRelayPaid').textContent = '¥' + Number(res.user.relayPaid || 0).toLocaleString();
+          if (document.getElementById('mRelayCount')) document.getElementById('mRelayCount').textContent = (res.user.relayCount || 0) + '回';
+        }
+      });
+    };
+  }
 </script>
 </body>
 </html>
